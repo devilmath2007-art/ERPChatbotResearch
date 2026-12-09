@@ -1,0 +1,16 @@
+﻿legacy_table,legacy_column,target_table,target_column,review_note,mapping_status,approved
+DEPT,DEPTNO,E3_ORG,CODE,부서번호와 조직 코드의 변환 필요,CANDIDATE,NO
+DEPT,DNAME,E3_ORG,NAME,부서 이름 대응 후보,CANDIDATE,NO
+DEPT,LOC,,,EMP3 조직에 직접 대응하는 위치 컬럼 없음,NO_DIRECT_MATCH,NO
+EMP,EMPNO,E3_EMPLOYEE,EMPLOYEE_CODE,사번 형식과 직원 식별 매핑 필요,CANDIDATE,NO
+EMP,ENAME,E3_EMPLOYEE,DISPLAY_NAME,이름은 표시용이며 식별 키 아님,CANDIDATE,NO
+EMP,JOB,E3_JOB,NAME,기존 직무 표현과 직무 마스터 비교,CANDIDATE,NO
+EMP,MGR,E3_REPORTING,MANAGER_ID,관리자의 기존 사번을 EMP3 직원 ID로 변환,CANDIDATE,NO
+EMP,HIREDATE,E3_EMPLOYMENT,VALID_FROM,입사일과 고용 이력의 시작일 비교,CANDIDATE,NO
+EMP,SAL,E3_COMPENSATION,AMOUNT,급여 단위·구성·주기 미확정,CANDIDATE,NO
+EMP,COMM,E3_COMPENSATION,AMOUNT,수당 구성과 중복 합산 여부 검토,CANDIDATE,NO
+EMP,DEPTNO,E3_ASSIGNMENT,ORG_ID,소속 조직 ID와 효력 기간 변환 필요,CANDIDATE,NO
+EMP2,NO,,,점수 기록 ID이며 직원 ID가 아님,NO_DIRECT_MATCH,NO
+EMP2,NAME,,,이름으로 직원 신원을 연결할 수 없음,NO_DIRECT_MATCH,NO
+EMP2,POINT,,,EMP3 평가 점수와 의미·계산법 다를 수 있음,NO_DIRECT_MATCH,NO
+EMP2,SCORE_DATE,,,기록일과 평가 기간을 자동 동일시하지 않음,NO_DIRECT_MATCH,NO

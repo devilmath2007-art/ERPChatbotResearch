@@ -1,0 +1,51 @@
+# Local credentials (sample templates still require a security review)
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+credentials.json
+client_secret*.json
+
+# IDE, Python bytecode, environments and caches
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.conda/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Temporary files, local logs, build products and model artifacts
+*.bak
+*.tmp
+*.temp
+*.swp
+*~
+*.log
+logs/
+build/
+dist/
+*.egg-info/
+.coverage
+htmlcov/
+*.pkl
+*.pickle
+*.joblib
+*.onnx
+*.safetensors
+*.pt
+*.pth
+.DS_Store
+Thumbs.db
+
+# Research CSV/Markdown/JSON evidence is intentionally tracked.

@@ -1,0 +1,48 @@
+﻿concept_id,standard_term,definition,source_group,review_status,approved
+DEPT_NUMBER,부서번호,기존 DEPT 모듈의 부서 식별번호,EXISTING,DRAFT,NO
+EMP_NUMBER,사번,기존 EMP 모듈의 사원번호,EXISTING,DRAFT,NO
+EMP_NAME,사원명,기존 EMP 모듈의 사원 이름,EXISTING,DRAFT,NO
+EMP2_POINT,EMP2 점수,EMP2 모듈에서 기록한 점수,EXISTING,DRAFT,NO
+EMP3_EMPLOYEE_CODE,직원 코드,EMP3 직원의 업무용 코드,EXISTING,DRAFT,NO
+EMP3_EMPLOYEE_ID,직원 내부 식별번호,EMP3 직원의 내부 식별자,EXISTING,DRAFT,NO
+EMP3_EMPLOYEE_NAME,직원 표시 이름,EMP3 직원의 표시 이름,EXISTING,DRAFT,NO
+EMP3_ORG_CODE,조직 코드,EMP3 조직의 업무용 코드,EXISTING,DRAFT,NO
+EMP3_ORG_KIND,조직 유형,회사·본부·부서·팀 구분,EXISTING,DRAFT,NO
+EMP3_JOB_CODE,직무 코드,EMP3 직무의 업무용 코드,EXISTING,DRAFT,NO
+EMP3_FTE,근무 비율,직원 소속 기록의 FTE 비율,EXISTING,DRAFT,NO
+EMP3_RESPONSIBILITY_SHARE,책임 분담율,조직 책임의 분담 비율,EXISTING,DRAFT,NO
+EMP3_COMP_AMOUNT,보수 구성 금액,보수 구성 항목의 금액,EXISTING,DRAFT,NO
+EMP3_COMP_FREQUENCY,보수 지급 주기,보수의 연간·월간 주기,EXISTING,DRAFT,NO
+EMP3_SALARY_ACCRUAL,연봉 발생액,해당 기간에 귀속된 급여 금액,EXISTING,DRAFT,NO
+EMP3_TOTAL_LABOR_COST,총인건비,해당 기간의 총 인건비,EXISTING,DRAFT,NO
+EMP3_CAPACITY_MINUTES,가용 시간,원가 계산에서 사용하는 가용 시간(분),EXISTING,DRAFT,NO
+EMP3_ALLOCATED_COST,배부 원가,배부된 인건비,EXISTING,DRAFT,NO
+EMP3_RESIDUAL_COST,잔여 원가,아직 배부되지 않은 인건비,EXISTING,DRAFT,NO
+EMP3_OUTCOME_VALUE,성과 가치,프로젝트 성과의 기록된 금액,EXISTING,DRAFT,NO
+EMP3_VALUE_BASIS,성과 가치 기준,인건비 차감 전후의 가치 기준,EXISTING,DRAFT,NO
+EMP3_CONTRIBUTION_SHARE,기여 배분율,성과 가치에 대한 개인의 배분 비율,EXISTING,DRAFT,NO
+EMP3_CONTRIBUTION_KIND,기여 유형,직접·간접·전략 기여의 구분,EXISTING,DRAFT,NO
+EMP3_METRIC,평가 항목,평가 지표의 명칭,EXISTING,DRAFT,NO
+EMP3_CALC_TYPE,평가 계산 유형,평가 지표의 계산 방식,EXISTING,DRAFT,NO
+EMP3_APPRAISAL_MODEL,평가 모델,평가 항목과 계산 설정을 연결하는 모델,EXISTING,DRAFT,NO
+EMP3_MODEL_WEIGHT,평가 가중치,평가 모델에서 항목의 반영 비중,EXISTING,DRAFT,NO
+EMP3_SMOOTHING_C,평활화 상수,평가 계산에 사용되는 비음수 상수,EXISTING,DRAFT,NO
+EMP3_APPRAISAL_SCORE,평가 점수,평가 계산 결과 점수,EXISTING,DRAFT,NO
+ORG_DEPARTMENT,부서,조직의 부서 단위,CORE,DRAFT,NO
+ORG_LOCATION,부서 위치,기존 부서에 기록된 위치 정보,CORE,DRAFT,NO
+HR_EMPLOYEE,직원,인사 관리의 대상이 되는 사람,CORE,DRAFT,NO
+HR_JOB,직무,직원이 수행하는 직무,CORE,DRAFT,NO
+HR_REPORTING,관리자 관계,직원과 관리자 사이의 보고 관계,CORE,DRAFT,NO
+HR_HIRE_DATE,입사일,직원의 최초 입사일 관련 정보,CORE,DRAFT,NO
+PAY_COMPENSATION,보수,직원에게 지급하는 보수 구성,CORE,DRAFT,NO
+LEGACY_SCORE_RECORD,EMP2 점수 기록,기존 EMP2 기록 자체,CORE,DRAFT,NO
+LEGACY_SCORE_NAME,EMP2 기록 이름,EMP2 기록에 저장된 이름 문자열,CORE,DRAFT,NO
+HR_GRADE,직급 수준,직원 소속 이력의 직급 수준,NEW,DRAFT,NO
+HR_POSITION,보직,직원에게 부여된 보직,NEW,DRAFT,NO
+HR_TRACK,직무 경로,실무·관리·전문 경로,NEW,DRAFT,NO
+OBSERVATION_ACTUAL,관측 실적,평가 항목의 실제 관측값,NEW,DRAFT,NO
+OBSERVATION_TARGET,사전 합의 목표,평가 전에 합의한 목표값,NEW,DRAFT,NO
+CALC_ACTUAL_SHARE,실제 관측 비중,원가중치 중 실제 완료 비중,NEW,DRAFT,NO
+CALC_DEFAULT_SHARE,기본값 적용 비중,원가중치 중 기본값 적용 비중,NEW,DRAFT,NO
+CALC_ESTIMATED_SHARE,추정값 적용 비중,원가중치 중 허용 추정 비중,NEW,DRAFT,NO
+CALC_MISSING_SHARE,자료 부족 비중,원가중치 중 제외 또는 필수 누락 비중,NEW,DRAFT,NO

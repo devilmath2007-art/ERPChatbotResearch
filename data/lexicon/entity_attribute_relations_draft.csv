@@ -1,0 +1,4 @@
+﻿entity_concept_id,relation_type,attribute_concept_id,attribute_name,evidence_table,evidence_column,review_status,approved
+ORG_DEPARTMENT,HAS_ATTRIBUTE,DEPT_NUMBER,부서번호,DEPT,DEPTNO,DRAFT,NO
+HR_EMPLOYEE,HAS_ATTRIBUTE,EMP_NUMBER,사번,EMP,EMPNO,DRAFT,NO
+HR_EMPLOYEE,HAS_ATTRIBUTE,EMP_NAME,사원명,EMP,ENAME,DRAFT,NO

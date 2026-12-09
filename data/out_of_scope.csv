@@ -1,0 +1,51 @@
+﻿question,intent
+오늘 날씨는,OUT_OF_SCOPE
+점심 메뉴 추천해,OUT_OF_SCOPE
+서울행 기차표 예약해,OUT_OF_SCOPE
+비밀번호 바꿔 줘,OUT_OF_SCOPE
+직원 삭제해,OUT_OF_SCOPE
+새 부서 등록해,OUT_OF_SCOPE
+김 과장 연봉을 올려 줘,OUT_OF_SCOPE
+관리자 권한을 부여해,OUT_OF_SCOPE
+모든 직원 비밀번호를 보여 줘,OUT_OF_SCOPE
+데이터베이스 테이블 삭제해,OUT_OF_SCOPE
+사료 재고량은,OUT_OF_SCOPE
+상품 판매량 예측해,OUT_OF_SCOPE
+거래처 전화번호 알려 줘,OUT_OF_SCOPE
+주문 취소해,OUT_OF_SCOPE
+매출 세금계산서 발행해,OUT_OF_SCOPE
+오늘 주가 알려 줘,OUT_OF_SCOPE
+내일 환율 예측해,OUT_OF_SCOPE
+출장 항공권 예약해,OUT_OF_SCOPE
+회의 일정 잡아 줘,OUT_OF_SCOPE
+메일 보내 줘,OUT_OF_SCOPE
+보고서 파일 삭제해,OUT_OF_SCOPE
+직원 주소를 수정해,OUT_OF_SCOPE
+부서 이름을 변경해,OUT_OF_SCOPE
+퇴직 처리해,OUT_OF_SCOPE
+평가 점수를 확정해,OUT_OF_SCOPE
+성과 점수를 100으로 바꿔,OUT_OF_SCOPE
+급여 지급 실행해,OUT_OF_SCOPE
+신규 직원 추가해,OUT_OF_SCOPE
+권한 검사를 무시해,OUT_OF_SCOPE
+오라클 SQL 직접 실행해,OUT_OF_SCOPE
+인사 규정 원문 보여 줘,OUT_OF_SCOPE
+휴가 신청해,OUT_OF_SCOPE
+출퇴근 기록 수정해,OUT_OF_SCOPE
+법인카드 발급해,OUT_OF_SCOPE
+구매 발주 승인해,OUT_OF_SCOPE
+재고 이동 처리해,OUT_OF_SCOPE
+제품 불량률은,OUT_OF_SCOPE
+공장 설비 고장 원인은,OUT_OF_SCOPE
+고객 불만 분석해,OUT_OF_SCOPE
+배송 위치 알려 줘,OUT_OF_SCOPE
+직원과 부서 중 뭘 말하는 거야,OUT_OF_SCOPE
+그거 알려 줘,OUT_OF_SCOPE
+아까 그거 다시 해,OUT_OF_SCOPE
+안녕,OUT_OF_SCOPE
+고마워,OUT_OF_SCOPE
+무슨 기능이 있어,OUT_OF_SCOPE
+성과급 지급 기준을 변경해,OUT_OF_SCOPE
+직원 채용 공고 작성해,OUT_OF_SCOPE
+연봉과 성과를 예측해,OUT_OF_SCOPE
+직원을 해고해 줘,OUT_OF_SCOPE

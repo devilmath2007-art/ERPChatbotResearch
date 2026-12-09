@@ -1,0 +1,5 @@
+﻿variant,concept_id,standard_term,review_status
+총 인건비,EMP3_TOTAL_LABOR_COST,총인건비,CANDIDATE
+연봉발생액,EMP3_SALARY_ACCRUAL,연봉 발생액,CANDIDATE
+평가가중치,EMP3_MODEL_WEIGHT,평가 가중치,CANDIDATE
+기여배분율,EMP3_CONTRIBUTION_SHARE,기여 배분율,CANDIDATE

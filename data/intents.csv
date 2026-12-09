@@ -1,0 +1,11 @@
+﻿intent,description
+DEPT_LIST,부서 조회
+EMP_LIST,직원 조회
+EMP_COUNT,직원 수
+SALARY_AVG,평균 연봉
+LABOR_COST,총인건비
+PERFORMANCE,성과 조회
+CONTRIBUTION,기여도 조회
+COMPARISON,비교 분석
+CORRELATION,상관분석
+TREND,추세 분석

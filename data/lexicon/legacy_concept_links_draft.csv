@@ -1,0 +1,16 @@
+﻿concept_id,legacy_table,legacy_column,field_role,emp3_table_candidate,emp3_column_candidate,review_note,mapping_verified,review_status
+ORG_DEPARTMENT,DEPT,DEPTNO,부서 식별번호,E3_ORG,CODE,부서번호와 조직 코드의 변환 필요,NO,DRAFT
+ORG_DEPARTMENT,DEPT,DNAME,부서 표시 이름,E3_ORG,NAME,부서 이름 대응 후보,NO,DRAFT
+ORG_LOCATION,DEPT,LOC,부서 위치,,,EMP3 조직에 직접 대응하는 위치 컬럼 없음,NO,DRAFT
+HR_EMPLOYEE,EMP,EMPNO,기존 사원번호,E3_EMPLOYEE,EMPLOYEE_CODE,사번 형식과 직원 식별 매핑 필요,NO,DRAFT
+HR_EMPLOYEE,EMP,ENAME,직원 표시 이름,E3_EMPLOYEE,DISPLAY_NAME,이름은 표시용이며 식별 키 아님,NO,DRAFT
+HR_JOB,EMP,JOB,직무 표시 값,E3_JOB,NAME,기존 직무 표현과 직무 마스터 비교,NO,DRAFT
+HR_REPORTING,EMP,MGR,기존 관리자 사원번호,E3_REPORTING,MANAGER_ID,관리자의 기존 사번을 EMP3 직원 ID로 변환,NO,DRAFT
+HR_HIRE_DATE,EMP,HIREDATE,기존 입사일,E3_EMPLOYMENT,VALID_FROM,입사일과 고용 이력의 시작일 비교,NO,DRAFT
+PAY_COMPENSATION,EMP,SAL,급여 금액,E3_COMPENSATION,AMOUNT,급여 단위·구성·주기 미확정,NO,DRAFT
+PAY_COMPENSATION,EMP,COMM,수당 금액,E3_COMPENSATION,AMOUNT,수당 구성과 중복 합산 여부 검토,NO,DRAFT
+ORG_DEPARTMENT,EMP,DEPTNO,직원 소속 부서번호,E3_ASSIGNMENT,ORG_ID,소속 조직 ID와 효력 기간 변환 필요,NO,DRAFT
+LEGACY_SCORE_RECORD,EMP2,NO,점수 기록번호,,,점수 기록 ID이며 직원 ID가 아님,NO,DRAFT
+LEGACY_SCORE_NAME,EMP2,NAME,기록된 이름,,,이름으로 직원 신원을 연결할 수 없음,NO,DRAFT
+LEGACY_SCORE_VALUE,EMP2,POINT,점수,,,EMP3 평가 점수와 의미·계산법 다를 수 있음,NO,DRAFT
+LEGACY_SCORE_RECORD,EMP2,SCORE_DATE,점수 기록일,,,기록일과 평가 기간을 자동 동일시하지 않음,NO,DRAFT

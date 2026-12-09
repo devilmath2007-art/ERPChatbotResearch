@@ -1,0 +1,101 @@
+﻿question,intent
+어떤 부서들이 있지,DEPT_LIST
+회사 조직은 무슨 부서로 나뉘어,DEPT_LIST
+부서 이름을 전부 알고 싶어,DEPT_LIST
+우리 조직의 부서 구성을 확인할래,DEPT_LIST
+부서가 어떻게 구성되어 있나요,DEPT_LIST
+등록된 부서명을 출력해,DEPT_LIST
+회사에 존재하는 부서들을 나열해,DEPT_LIST
+부서 단위 조직 목록이 궁금해,DEPT_LIST
+각 부서의 명칭을 확인해 줘,DEPT_LIST
+부서 정보 전체를 열어 줘,DEPT_LIST
+생산부에는 누가 근무해,EMP_LIST
+영업팀 사람들 이름이 궁금해,EMP_LIST
+재직 중인 사람들을 나열해,EMP_LIST
+인사팀 구성원을 확인할래,EMP_LIST
+직원 이름 전체를 출력해,EMP_LIST
+우리 회사에서 일하는 사람은 누구야,EMP_LIST
+생산부 소속 사원 정보를 열어 줘,EMP_LIST
+부서마다 누가 있는지 알고 싶어,EMP_LIST
+현재 근무하는 사원들을 확인해,EMP_LIST
+영업부 인력 명부를 조회해,EMP_LIST
+직원이 몇 명이지,EMP_COUNT
+생산부에는 몇 사람이 일해,EMP_COUNT
+현재 재직 중인 사람은 몇 명인가,EMP_COUNT
+영업팀 규모가 몇 명이야,EMP_COUNT
+우리 회사 인원이 얼마나 되지,EMP_COUNT
+사원 총원을 집계해,EMP_COUNT
+부서마다 인원이 몇 명인지 알려 줘,EMP_COUNT
+근무 중인 사람의 숫자가 궁금해,EMP_COUNT
+전체 재직 인원을 세어 줘,EMP_COUNT
+인사부에 몇 명이 소속돼 있나,EMP_COUNT
+직원들이 평균적으로 일 년에 얼마 받아,SALARY_AVG
+생산팀의 연봉을 평균 내 줘,SALARY_AVG
+연간 급여의 산술평균은 얼마야,SALARY_AVG
+영업부 사람들의 평균 보수가 궁금해,SALARY_AVG
+한 사람당 연간 급여를 계산해,SALARY_AVG
+연봉을 모두 더해 인원수로 나눠 줘,SALARY_AVG
+부서마다 연봉 평균을 구해,SALARY_AVG
+사원 한 명이 평균적으로 받는 연봉은,SALARY_AVG
+재직자의 연간 보수 평균이 얼마지,SALARY_AVG
+회사 전체 연봉의 평균을 확인해,SALARY_AVG
+사람을 고용하는 데 총 얼마가 들지,LABOR_COST
+생산팀 인력 비용을 모두 합쳐 줘,LABOR_COST
+올해 인건비 전체 규모가 궁금해,LABOR_COST
+영업부에 지출한 인건비 총액은,LABOR_COST
+부서마다 인건비를 합산해,LABOR_COST
+직원 고용에 들어간 전체 비용은 얼마야,LABOR_COST
+지난달 인건비 합계를 계산해,LABOR_COST
+회사에서 부담한 인력 비용 총합은,LABOR_COST
+연간 인건비 지출액을 확인해,LABOR_COST
+인건비를 전부 더한 금액을 알려 줘,LABOR_COST
+김 과장의 평가 점수가 궁금해,PERFORMANCE
+생산팀 업무 실적을 확인할래,PERFORMANCE
+직원이 목표를 얼마나 달성했지,PERFORMANCE
+영업부 성과 평가 결과를 열어 줘,PERFORMANCE
+이번 분기 사원 평가 점수는,PERFORMANCE
+개인별 업무 성과를 조회해,PERFORMANCE
+생산부의 실적이 어느 정도야,PERFORMANCE
+직원 평가에서 받은 점수를 알려 줘,PERFORMANCE
+올해 업무 목표 달성 결과는,PERFORMANCE
+성과 평가 기록을 확인해,PERFORMANCE
+김 과장이 회사에 기여한 가치는,CONTRIBUTION
+직접 기여 금액을 확인할래,CONTRIBUTION
+관리자의 간접 기여 실적은,CONTRIBUTION
+전략적 기여가 큰 직원은 누구야,CONTRIBUTION
+생산팀이 창출한 기여 가치를 알려 줘,CONTRIBUTION
+사원별 인정된 기여 금액을 조회해,CONTRIBUTION
+간접적으로 창출한 가치는 얼마지,CONTRIBUTION
+직원의 전략 기여 내역을 열어 줘,CONTRIBUTION
+부서에 배분된 기여 가치를 확인해,CONTRIBUTION
+개인별 직접 기여 기록이 궁금해,CONTRIBUTION
+생산팀과 영업팀 중 어느 쪽 실적이 좋아,COMPARISON
+두 부서의 비용 차이는 얼마야,COMPARISON
+직급마다 급여 수준이 어떻게 달라,COMPARISON
+김 과장과 이 과장의 평가를 대조해,COMPARISON
+부서마다 성과가 얼마나 다른지 확인해,COMPARISON
+관리자와 실무자의 기여 가치를 나란히 보여 줘,COMPARISON
+생산부보다 영업부 인건비가 높은가,COMPARISON
+직원 두 명의 연봉 차이를 구해,COMPARISON
+각 부서의 실적을 서로 대조해,COMPARISON
+직급 간 보수 격차가 궁금해,COMPARISON
+연봉이 높을수록 성과도 높은지 통계적으로 확인해,CORRELATION
+급여와 평가 점수의 피어슨 r을 구해,CORRELATION
+비용과 기여 가치가 함께 움직이는 정도는,CORRELATION
+근속연수와 업무 실적 사이에 선형 관계가 있나,CORRELATION
+인원 규모와 부서 성과의 상관계수를 계산해,CORRELATION
+연봉과 기여 금액이 얼마나 연관돼 있지,CORRELATION
+업무시간과 평가 점수의 통계적 관련성을 분석해,CORRELATION
+인건비와 실적 사이의 상관성을 확인해,CORRELATION
+보수와 성과가 양의 상관인지 알려 줘,CORRELATION
+급여와 성과 점수의 상관계수 값이 궁금해,CORRELATION
+지난 3년 동안 연봉이 어떻게 변했지,TREND
+성과가 시간이 지나며 좋아지고 있나,TREND
+매달 인건비가 늘어나는지 확인해,TREND
+분기마다 생산팀 실적이 어떻게 움직였어,TREND
+연도별 재직 인원 변동을 분석해,TREND
+기여 가치의 장기적인 흐름을 알고 싶어,TREND
+영업부 연봉이 해마다 오르는가,TREND
+최근 5년간 비용 변화 방향은,TREND
+월별 성과의 상승 하락 흐름을 보여 줘,TREND
+직원 수가 시간에 따라 어떻게 달라졌지,TREND

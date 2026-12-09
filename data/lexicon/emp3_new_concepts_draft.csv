@@ -1,0 +1,13 @@
+﻿concept_id,standard_term,definition,review_status,approved
+HR_GRADE,직급 수준,직원 소속 이력의 직급 수준,DRAFT,NO
+HR_POSITION,보직,직원에게 부여된 보직,DRAFT,NO
+HR_TRACK,직무 경로,실무·관리·전문 경로,DRAFT,NO
+COST_CAPACITY,유급 가용시간,해당 기간의 유급 가용시간(분),DRAFT,NO
+RESPONSIBILITY_SHARE,책임 배분율,조직 책임을 배분한 비율,DRAFT,NO
+OUTCOME_APPROVED_VALUE,승인 성과 가치,승인된 성과 가치이며 매출이나 이익과 동일하지 않음,DRAFT,NO
+OBSERVATION_ACTUAL,관측 실적,평가 항목의 실제 관측값,DRAFT,NO
+OBSERVATION_TARGET,사전 합의 목표,평가 전에 합의한 목표값,DRAFT,NO
+CALC_ACTUAL_SHARE,실제 관측 비중,원가중치 중 실제 완료 비중,DRAFT,NO
+CALC_DEFAULT_SHARE,기본값 적용 비중,원가중치 중 기본값 적용 비중,DRAFT,NO
+CALC_ESTIMATED_SHARE,추정값 적용 비중,원가중치 중 허용 추정 비중,DRAFT,NO
+CALC_MISSING_SHARE,자료 부족 비중,원가중치 중 제외 또는 필수 누락 비중,DRAFT,NO

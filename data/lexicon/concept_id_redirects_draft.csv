@@ -1,0 +1,5 @@
+﻿candidate_concept_id,candidate_term,keep_concept_id,keep_term,review_status,approved
+LEGACY_SCORE_VALUE,EMP2 점수,EMP2_POINT,EMP2 점수,DRAFT,NO
+COST_CAPACITY,유급 가용시간,EMP3_CAPACITY_MINUTES,가용 시간,DRAFT,NO
+OUTCOME_APPROVED_VALUE,승인 성과 가치,EMP3_OUTCOME_VALUE,성과 가치,DRAFT,NO
+RESPONSIBILITY_SHARE,책임 배분율,EMP3_RESPONSIBILITY_SHARE,책임 분담율,DRAFT,NO

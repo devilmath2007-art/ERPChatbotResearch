@@ -1,0 +1,301 @@
+﻿question,intent
+부서 목록 알려줘,DEPT_LIST
+부서 목록 보여 줘,DEPT_LIST
+부서 목록 조회해 주세요,DEPT_LIST
+부서 명단 알려줘,DEPT_LIST
+부서 명단 보여 줘,DEPT_LIST
+부서 명단 조회해 주세요,DEPT_LIST
+부서 종류 알려줘,DEPT_LIST
+부서 종류 보여 줘,DEPT_LIST
+부서 종류 조회해 주세요,DEPT_LIST
+부서 현황 알려줘,DEPT_LIST
+부서 현황 보여 줘,DEPT_LIST
+부서 현황 조회해 주세요,DEPT_LIST
+조직 내 부서 알려줘,DEPT_LIST
+조직 내 부서 보여 줘,DEPT_LIST
+조직 내 부서 조회해 주세요,DEPT_LIST
+회사 부서 알려줘,DEPT_LIST
+회사 부서 보여 줘,DEPT_LIST
+회사 부서 조회해 주세요,DEPT_LIST
+등록된 부서 알려줘,DEPT_LIST
+등록된 부서 보여 줘,DEPT_LIST
+등록된 부서 조회해 주세요,DEPT_LIST
+운영 중인 부서 알려줘,DEPT_LIST
+운영 중인 부서 보여 줘,DEPT_LIST
+운영 중인 부서 조회해 주세요,DEPT_LIST
+전체 부서 알려줘,DEPT_LIST
+전체 부서 보여 줘,DEPT_LIST
+전체 부서 조회해 주세요,DEPT_LIST
+소속 부서 종류 알려줘,DEPT_LIST
+소속 부서 종류 보여 줘,DEPT_LIST
+소속 부서 종류 조회해 주세요,DEPT_LIST
+직원 명단 알려줘,EMP_LIST
+직원 명단 보여 줘,EMP_LIST
+직원 명단 조회해 주세요,EMP_LIST
+사원 목록 알려줘,EMP_LIST
+사원 목록 보여 줘,EMP_LIST
+사원 목록 조회해 주세요,EMP_LIST
+재직자 리스트 알려줘,EMP_LIST
+재직자 리스트 보여 줘,EMP_LIST
+재직자 리스트 조회해 주세요,EMP_LIST
+생산부 직원 명단 알려줘,EMP_LIST
+생산부 직원 명단 보여 줘,EMP_LIST
+생산부 직원 명단 조회해 주세요,EMP_LIST
+영업부 사원 목록 알려줘,EMP_LIST
+영업부 사원 목록 보여 줘,EMP_LIST
+영업부 사원 목록 조회해 주세요,EMP_LIST
+인사부 직원 리스트 알려줘,EMP_LIST
+인사부 직원 리스트 보여 줘,EMP_LIST
+인사부 직원 리스트 조회해 주세요,EMP_LIST
+전체 직원 이름 알려줘,EMP_LIST
+전체 직원 이름 보여 줘,EMP_LIST
+전체 직원 이름 조회해 주세요,EMP_LIST
+소속 직원 정보 알려줘,EMP_LIST
+소속 직원 정보 보여 줘,EMP_LIST
+소속 직원 정보 조회해 주세요,EMP_LIST
+현재 근무자 명단 알려줘,EMP_LIST
+현재 근무자 명단 보여 줘,EMP_LIST
+현재 근무자 명단 조회해 주세요,EMP_LIST
+부서별 직원 목록 알려줘,EMP_LIST
+부서별 직원 목록 보여 줘,EMP_LIST
+부서별 직원 목록 조회해 주세요,EMP_LIST
+직원 수 알려줘,EMP_COUNT
+직원 수 보여 줘,EMP_COUNT
+직원 수 조회해 주세요,EMP_COUNT
+사원 수 알려줘,EMP_COUNT
+사원 수 보여 줘,EMP_COUNT
+사원 수 조회해 주세요,EMP_COUNT
+재직 인원 알려줘,EMP_COUNT
+재직 인원 보여 줘,EMP_COUNT
+재직 인원 조회해 주세요,EMP_COUNT
+전체 인원수 알려줘,EMP_COUNT
+전체 인원수 보여 줘,EMP_COUNT
+전체 인원수 조회해 주세요,EMP_COUNT
+생산부 인원수 알려줘,EMP_COUNT
+생산부 인원수 보여 줘,EMP_COUNT
+생산부 인원수 조회해 주세요,EMP_COUNT
+영업부 직원 수 알려줘,EMP_COUNT
+영업부 직원 수 보여 줘,EMP_COUNT
+영업부 직원 수 조회해 주세요,EMP_COUNT
+근무자 숫자 알려줘,EMP_COUNT
+근무자 숫자 보여 줘,EMP_COUNT
+근무자 숫자 조회해 주세요,EMP_COUNT
+현재 재직자 수 알려줘,EMP_COUNT
+현재 재직자 수 보여 줘,EMP_COUNT
+현재 재직자 수 조회해 주세요,EMP_COUNT
+부서별 인원수 알려줘,EMP_COUNT
+부서별 인원수 보여 줘,EMP_COUNT
+부서별 인원수 조회해 주세요,EMP_COUNT
+총 직원 수 알려줘,EMP_COUNT
+총 직원 수 보여 줘,EMP_COUNT
+총 직원 수 조회해 주세요,EMP_COUNT
+평균 연봉 알려줘,SALARY_AVG
+평균 연봉 보여 줘,SALARY_AVG
+평균 연봉 조회해 주세요,SALARY_AVG
+직원 평균 연봉 알려줘,SALARY_AVG
+직원 평균 연봉 보여 줘,SALARY_AVG
+직원 평균 연봉 조회해 주세요,SALARY_AVG
+생산부 평균 연봉 알려줘,SALARY_AVG
+생산부 평균 연봉 보여 줘,SALARY_AVG
+생산부 평균 연봉 조회해 주세요,SALARY_AVG
+영업부 평균 연봉 알려줘,SALARY_AVG
+영업부 평균 연봉 보여 줘,SALARY_AVG
+영업부 평균 연봉 조회해 주세요,SALARY_AVG
+사원 평균 연간 급여 알려줘,SALARY_AVG
+사원 평균 연간 급여 보여 줘,SALARY_AVG
+사원 평균 연간 급여 조회해 주세요,SALARY_AVG
+재직자 평균 연봉 알려줘,SALARY_AVG
+재직자 평균 연봉 보여 줘,SALARY_AVG
+재직자 평균 연봉 조회해 주세요,SALARY_AVG
+부서별 평균 연봉 알려줘,SALARY_AVG
+부서별 평균 연봉 보여 줘,SALARY_AVG
+부서별 평균 연봉 조회해 주세요,SALARY_AVG
+1인당 연봉 알려줘,SALARY_AVG
+1인당 연봉 보여 줘,SALARY_AVG
+1인당 연봉 조회해 주세요,SALARY_AVG
+연봉 평균값 알려줘,SALARY_AVG
+연봉 평균값 보여 줘,SALARY_AVG
+연봉 평균값 조회해 주세요,SALARY_AVG
+직원당 평균 연간 보수 알려줘,SALARY_AVG
+직원당 평균 연간 보수 보여 줘,SALARY_AVG
+직원당 평균 연간 보수 조회해 주세요,SALARY_AVG
+총인건비 알려줘,LABOR_COST
+총인건비 보여 줘,LABOR_COST
+총인건비 조회해 주세요,LABOR_COST
+전체 인건비 알려줘,LABOR_COST
+전체 인건비 보여 줘,LABOR_COST
+전체 인건비 조회해 주세요,LABOR_COST
+생산부 인건비 알려줘,LABOR_COST
+생산부 인건비 보여 줘,LABOR_COST
+생산부 인건비 조회해 주세요,LABOR_COST
+영업부 총인건비 알려줘,LABOR_COST
+영업부 총인건비 보여 줘,LABOR_COST
+영업부 총인건비 조회해 주세요,LABOR_COST
+연간 인건비 합계 알려줘,LABOR_COST
+연간 인건비 합계 보여 줘,LABOR_COST
+연간 인건비 합계 조회해 주세요,LABOR_COST
+월별 인건비 총액 알려줘,LABOR_COST
+월별 인건비 총액 보여 줘,LABOR_COST
+월별 인건비 총액 조회해 주세요,LABOR_COST
+부서별 인건비 합계 알려줘,LABOR_COST
+부서별 인건비 합계 보여 줘,LABOR_COST
+부서별 인건비 합계 조회해 주세요,LABOR_COST
+직원 고용 비용 총액 알려줘,LABOR_COST
+직원 고용 비용 총액 보여 줘,LABOR_COST
+직원 고용 비용 총액 조회해 주세요,LABOR_COST
+인력 비용 합계 알려줘,LABOR_COST
+인력 비용 합계 보여 줘,LABOR_COST
+인력 비용 합계 조회해 주세요,LABOR_COST
+회사 인건비 총액 알려줘,LABOR_COST
+회사 인건비 총액 보여 줘,LABOR_COST
+회사 인건비 총액 조회해 주세요,LABOR_COST
+직원 성과 알려줘,PERFORMANCE
+직원 성과 보여 줘,PERFORMANCE
+직원 성과 조회해 주세요,PERFORMANCE
+부서 성과 알려줘,PERFORMANCE
+부서 성과 보여 줘,PERFORMANCE
+부서 성과 조회해 주세요,PERFORMANCE
+성과 점수 알려줘,PERFORMANCE
+성과 점수 보여 줘,PERFORMANCE
+성과 점수 조회해 주세요,PERFORMANCE
+업무 실적 알려줘,PERFORMANCE
+업무 실적 보여 줘,PERFORMANCE
+업무 실적 조회해 주세요,PERFORMANCE
+생산부 성과 알려줘,PERFORMANCE
+생산부 성과 보여 줘,PERFORMANCE
+생산부 성과 조회해 주세요,PERFORMANCE
+영업부 평가 결과 알려줘,PERFORMANCE
+영업부 평가 결과 보여 줘,PERFORMANCE
+영업부 평가 결과 조회해 주세요,PERFORMANCE
+사원 평가 점수 알려줘,PERFORMANCE
+사원 평가 점수 보여 줘,PERFORMANCE
+사원 평가 점수 조회해 주세요,PERFORMANCE
+분기별 성과 점수 알려줘,PERFORMANCE
+분기별 성과 점수 보여 줘,PERFORMANCE
+분기별 성과 점수 조회해 주세요,PERFORMANCE
+직원 업무 평가 알려줘,PERFORMANCE
+직원 업무 평가 보여 줘,PERFORMANCE
+직원 업무 평가 조회해 주세요,PERFORMANCE
+목표 달성 실적 알려줘,PERFORMANCE
+목표 달성 실적 보여 줘,PERFORMANCE
+목표 달성 실적 조회해 주세요,PERFORMANCE
+직원 기여도 알려줘,CONTRIBUTION
+직원 기여도 보여 줘,CONTRIBUTION
+직원 기여도 조회해 주세요,CONTRIBUTION
+직접 기여도 알려줘,CONTRIBUTION
+직접 기여도 보여 줘,CONTRIBUTION
+직접 기여도 조회해 주세요,CONTRIBUTION
+간접 기여도 알려줘,CONTRIBUTION
+간접 기여도 보여 줘,CONTRIBUTION
+간접 기여도 조회해 주세요,CONTRIBUTION
+전략적 기여도 알려줘,CONTRIBUTION
+전략적 기여도 보여 줘,CONTRIBUTION
+전략적 기여도 조회해 주세요,CONTRIBUTION
+생산부 기여도 알려줘,CONTRIBUTION
+생산부 기여도 보여 줘,CONTRIBUTION
+생산부 기여도 조회해 주세요,CONTRIBUTION
+관리자 기여도 알려줘,CONTRIBUTION
+관리자 기여도 보여 줘,CONTRIBUTION
+관리자 기여도 조회해 주세요,CONTRIBUTION
+개인별 기여 가치 알려줘,CONTRIBUTION
+개인별 기여 가치 보여 줘,CONTRIBUTION
+개인별 기여 가치 조회해 주세요,CONTRIBUTION
+부서별 기여 가치 알려줘,CONTRIBUTION
+부서별 기여 가치 보여 줘,CONTRIBUTION
+부서별 기여 가치 조회해 주세요,CONTRIBUTION
+직원 기여 금액 알려줘,CONTRIBUTION
+직원 기여 금액 보여 줘,CONTRIBUTION
+직원 기여 금액 조회해 주세요,CONTRIBUTION
+전략적 기여 가치 알려줘,CONTRIBUTION
+전략적 기여 가치 보여 줘,CONTRIBUTION
+전략적 기여 가치 조회해 주세요,CONTRIBUTION
+생산부와 영업부 비교 알려줘,COMPARISON
+생산부와 영업부 비교 보여 줘,COMPARISON
+생산부와 영업부 비교 조회해 주세요,COMPARISON
+부서별 성과 비교 알려줘,COMPARISON
+부서별 성과 비교 보여 줘,COMPARISON
+부서별 성과 비교 조회해 주세요,COMPARISON
+직원 간 연봉 비교 알려줘,COMPARISON
+직원 간 연봉 비교 보여 줘,COMPARISON
+직원 간 연봉 비교 조회해 주세요,COMPARISON
+두 부서 인건비 비교 알려줘,COMPARISON
+두 부서 인건비 비교 보여 줘,COMPARISON
+두 부서 인건비 비교 조회해 주세요,COMPARISON
+사원별 성과 차이 알려줘,COMPARISON
+사원별 성과 차이 보여 줘,COMPARISON
+사원별 성과 차이 조회해 주세요,COMPARISON
+관리자와 실무자 비교 알려줘,COMPARISON
+관리자와 실무자 비교 보여 줘,COMPARISON
+관리자와 실무자 비교 조회해 주세요,COMPARISON
+부서별 기여도 비교 알려줘,COMPARISON
+부서별 기여도 비교 보여 줘,COMPARISON
+부서별 기여도 비교 조회해 주세요,COMPARISON
+두 직원 평가 점수 비교 알려줘,COMPARISON
+두 직원 평가 점수 비교 보여 줘,COMPARISON
+두 직원 평가 점수 비교 조회해 주세요,COMPARISON
+부서 간 비용 차이 알려줘,COMPARISON
+부서 간 비용 차이 보여 줘,COMPARISON
+부서 간 비용 차이 조회해 주세요,COMPARISON
+직급별 연봉 비교 알려줘,COMPARISON
+직급별 연봉 비교 보여 줘,COMPARISON
+직급별 연봉 비교 조회해 주세요,COMPARISON
+연봉과 성과의 상관관계 알려줘,CORRELATION
+연봉과 성과의 상관관계 보여 줘,CORRELATION
+연봉과 성과의 상관관계 조회해 주세요,CORRELATION
+인건비와 기여도의 상관계수 알려줘,CORRELATION
+인건비와 기여도의 상관계수 보여 줘,CORRELATION
+인건비와 기여도의 상관계수 조회해 주세요,CORRELATION
+급여와 평가 점수의 상관분석 알려줘,CORRELATION
+급여와 평가 점수의 상관분석 보여 줘,CORRELATION
+급여와 평가 점수의 상관분석 조회해 주세요,CORRELATION
+근속기간과 성과의 상관관계 알려줘,CORRELATION
+근속기간과 성과의 상관관계 보여 줘,CORRELATION
+근속기간과 성과의 상관관계 조회해 주세요,CORRELATION
+직원 수와 부서 실적의 상관계수 알려줘,CORRELATION
+직원 수와 부서 실적의 상관계수 보여 줘,CORRELATION
+직원 수와 부서 실적의 상관계수 조회해 주세요,CORRELATION
+연봉과 기여도의 상관성 알려줘,CORRELATION
+연봉과 기여도의 상관성 보여 줘,CORRELATION
+연봉과 기여도의 상관성 조회해 주세요,CORRELATION
+비용과 성과의 상관분석 알려줘,CORRELATION
+비용과 성과의 상관분석 보여 줘,CORRELATION
+비용과 성과의 상관분석 조회해 주세요,CORRELATION
+성과와 보수의 피어슨 상관계수 알려줘,CORRELATION
+성과와 보수의 피어슨 상관계수 보여 줘,CORRELATION
+성과와 보수의 피어슨 상관계수 조회해 주세요,CORRELATION
+업무시간과 성과의 상관관계 알려줘,CORRELATION
+업무시간과 성과의 상관관계 보여 줘,CORRELATION
+업무시간과 성과의 상관관계 조회해 주세요,CORRELATION
+인건비와 실적의 상관성 알려줘,CORRELATION
+인건비와 실적의 상관성 보여 줘,CORRELATION
+인건비와 실적의 상관성 조회해 주세요,CORRELATION
+연봉 변화 추세 알려줘,TREND
+연봉 변화 추세 보여 줘,TREND
+연봉 변화 추세 조회해 주세요,TREND
+최근 5년 성과 추이 알려줘,TREND
+최근 5년 성과 추이 보여 줘,TREND
+최근 5년 성과 추이 조회해 주세요,TREND
+월별 인건비 추세 알려줘,TREND
+월별 인건비 추세 보여 줘,TREND
+월별 인건비 추세 조회해 주세요,TREND
+분기별 성과 변화 알려줘,TREND
+분기별 성과 변화 보여 줘,TREND
+분기별 성과 변화 조회해 주세요,TREND
+연도별 직원 수 변화 알려줘,TREND
+연도별 직원 수 변화 보여 줘,TREND
+연도별 직원 수 변화 조회해 주세요,TREND
+기여도 시계열 추세 알려줘,TREND
+기여도 시계열 추세 보여 줘,TREND
+기여도 시계열 추세 조회해 주세요,TREND
+생산부 실적 추이 알려줘,TREND
+생산부 실적 추이 보여 줘,TREND
+생산부 실적 추이 조회해 주세요,TREND
+영업부 연봉 변화 알려줘,TREND
+영업부 연봉 변화 보여 줘,TREND
+영업부 연봉 변화 조회해 주세요,TREND
+연간 비용 추세 알려줘,TREND
+연간 비용 추세 보여 줘,TREND
+연간 비용 추세 조회해 주세요,TREND
+재직 인원 변화 추이 알려줘,TREND
+재직 인원 변화 추이 보여 줘,TREND
+재직 인원 변화 추이 조회해 주세요,TREND

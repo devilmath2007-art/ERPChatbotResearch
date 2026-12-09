@@ -1,0 +1,11 @@
+﻿concept_id,standard_term,definition,review_status,approved
+ORG_DEPARTMENT,부서,조직의 부서 단위,DRAFT,NO
+ORG_LOCATION,부서 위치,기존 부서에 기록된 위치 정보,DRAFT,NO
+HR_EMPLOYEE,직원,인사 관리의 대상이 되는 사람,DRAFT,NO
+HR_JOB,직무,직원이 수행하는 직무,DRAFT,NO
+HR_REPORTING,관리자 관계,직원과 관리자 사이의 보고 관계,DRAFT,NO
+HR_HIRE_DATE,입사일,직원의 최초 입사일 관련 정보,DRAFT,NO
+PAY_COMPENSATION,보수,직원에게 지급하는 보수 구성,DRAFT,NO
+LEGACY_SCORE_RECORD,EMP2 점수 기록,기존 EMP2 기록 자체,DRAFT,NO
+LEGACY_SCORE_NAME,EMP2 기록 이름,EMP2 기록에 저장된 이름 문자열,DRAFT,NO
+LEGACY_SCORE_VALUE,EMP2 점수,기존 EMP2의 점수 값,DRAFT,NO

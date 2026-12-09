@@ -1,0 +1,15 @@
+﻿alias,canonical,category,review_status,note
+알려줘,조회요청,REQUEST,CANDIDATE,설명 요청일 수도 있음
+알려 줘,조회요청,REQUEST,CANDIDATE,띄어쓰기 변형
+알려주세요,조회요청,REQUEST,CANDIDATE,설명 요청일 수도 있음
+알려 주세요,조회요청,REQUEST,CANDIDATE,띄어쓰기 변형
+보여줘,조회요청,REQUEST,CANDIDATE,화면 표시 요청
+보여 줘,조회요청,REQUEST,CANDIDATE,띄어쓰기 변형
+보여주세요,조회요청,REQUEST,CANDIDATE,화면 표시 요청
+보여 주세요,조회요청,REQUEST,CANDIDATE,띄어쓰기 변형
+조회해줘,조회요청,REQUEST,CANDIDATE,조회 요청
+조회해 줘,조회요청,REQUEST,CANDIDATE,띄어쓰기 변형
+조회해주세요,조회요청,REQUEST,CANDIDATE,조회 요청
+조회해 주세요,조회요청,REQUEST,CANDIDATE,띄어쓰기 변형
+명단,목록,LIST,CANDIDATE,문맥에 따라 차이 검토
+리스트,목록,LIST,CANDIDATE,일반적인 목록 표현

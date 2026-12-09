@@ -1,0 +1,44 @@
+{
+  "a24ad5ee4e85fc72bbe9ef70ab38bc5bf08068be1829c4caa1f8c0ad21d5209d": {
+    "parsed": {
+      "intent": "EMP_COUNT",
+      "target": "직원",
+      "operation": "집계",
+      "condition": ""
+    },
+    "elapsed_seconds": 10.028,
+    "usage": {
+      "promptTokenCount": 272,
+      "candidatesTokenCount": 37,
+      "totalTokenCount": 309,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 272
+        }
+      ],
+      "serviceTier": "standard"
+    }
+  },
+  "a6eae12bd9d7502cf1ae5131765c990ee90d5cac7b3ad3c88735ec4e287e6279": {
+    "parsed": {
+      "intent": "COMPARISON",
+      "target": "생산팀, 영업팀 실적",
+      "operation": "비교",
+      "condition": ""
+    },
+    "elapsed_seconds": 0.881,
+    "usage": {
+      "promptTokenCount": 279,
+      "candidatesTokenCount": 42,
+      "totalTokenCount": 321,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 279
+        }
+      ],
+      "serviceTier": "standard"
+    }
+  }
+}

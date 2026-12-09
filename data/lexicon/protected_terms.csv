@@ -1,0 +1,30 @@
+﻿term,module,source_table,source_column,meaning,source_document
+부서번호,DEPT,DEPT,DEPTNO,기존 DEPT 모듈의 부서 식별번호,docs/AI_CHATBOT_DESIGN.md
+사번,EMP,EMP,EMPNO,기존 EMP 모듈의 사원번호,docs/AI_CHATBOT_DESIGN.md
+사원명,EMP,EMP,ENAME,기존 EMP 모듈의 사원 이름,docs/AI_CHATBOT_DESIGN.md
+EMP2 점수,EMP2,EMP2,POINT,EMP2 모듈에서 기록한 점수,docs/AI_CHATBOT_DESIGN.md
+직원 코드,EMP3,E3_EMPLOYEE,EMPLOYEE_CODE,EMP3 직원의 업무용 코드,db/migrations/011_emp3.sql
+직원 내부 식별번호,EMP3,E3_EMPLOYEE,ID,EMP3 직원의 내부 식별자,db/migrations/011_emp3.sql
+직원 표시 이름,EMP3,E3_EMPLOYEE,DISPLAY_NAME,EMP3 직원의 표시 이름,db/migrations/011_emp3.sql
+조직 코드,EMP3,E3_ORG,CODE,EMP3 조직의 업무용 코드,db/migrations/011_emp3.sql
+조직 유형,EMP3,E3_ORG,KIND,회사·본부·부서·팀 구분,db/migrations/011_emp3.sql
+직무 코드,EMP3,E3_JOB,CODE,EMP3 직무의 업무용 코드,db/migrations/011_emp3.sql
+근무 비율,EMP3,E3_ASSIGNMENT,FTE,직원 소속 기록의 FTE 비율,db/migrations/011_emp3.sql
+책임 분담율,EMP3,E3_RESPONSIBILITY,SHARE,조직 책임의 분담 비율,db/migrations/011_emp3.sql
+보수 구성 금액,EMP3,E3_COMPENSATION,AMOUNT,보수 구성 항목의 금액,db/migrations/011_emp3.sql
+보수 지급 주기,EMP3,E3_COMPENSATION,FREQUENCY,보수의 연간·월간 주기,db/migrations/011_emp3.sql
+연봉 발생액,EMP3,E3_LABOR_COST,SALARY_ACCRUAL,해당 기간에 귀속된 급여 금액,db/migrations/011_emp3.sql
+총인건비,EMP3,E3_LABOR_COST,TOTAL_COST,해당 기간의 총 인건비,db/migrations/011_emp3.sql
+가용 시간,EMP3,E3_LABOR_COST,CAPACITY_MINUTES,원가 계산에서 사용하는 가용 시간(분),db/migrations/011_emp3.sql
+배부 원가,EMP3,E3_LABOR_COST,ALLOCATED_COST,배부된 인건비,db/migrations/011_emp3.sql
+잔여 원가,EMP3,E3_LABOR_COST,RESIDUAL_COST,아직 배부되지 않은 인건비,db/migrations/011_emp3.sql
+성과 가치,EMP3,E3_OUTCOME,VALUE_AMOUNT,프로젝트 성과의 기록된 금액,db/migrations/011_emp3.sql
+성과 가치 기준,EMP3,E3_OUTCOME,VALUE_BASIS,인건비 차감 전후의 가치 기준,db/migrations/011_emp3.sql
+기여 배분율,EMP3,E3_CONTRIBUTION,SHARE,성과 가치에 대한 개인의 배분 비율,db/migrations/011_emp3.sql
+기여 유형,EMP3,E3_CONTRIBUTION,KIND,직접·간접·전략 기여의 구분,db/migrations/011_emp3.sql
+평가 항목,EMP3,E3_METRIC,NAME,평가 지표의 명칭,db/migrations/011_emp3.sql
+평가 계산 유형,EMP3,E3_METRIC,CALC_TYPE,평가 지표의 계산 방식,db/migrations/011_emp3.sql
+평가 모델,EMP3,E3_MODEL,CODE,평가 항목과 계산 설정을 연결하는 모델,db/migrations/011_emp3.sql
+평가 가중치,EMP3,E3_MODEL_ITEM,WEIGHT,평가 모델에서 항목의 반영 비중,db/migrations/011_emp3.sql
+평활화 상수,EMP3,E3_MODEL_ITEM,SMOOTHING_C,평가 계산에 사용되는 비음수 상수,db/migrations/011_emp3.sql
+평가 점수,EMP3,E3_CALC_RESULT,SCORE,평가 계산 결과 점수,db/migrations/011_emp3.sql

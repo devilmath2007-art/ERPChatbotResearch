@@ -1,0 +1,101 @@
+﻿question,intent
+회사에는 무슨 부서가 있나요,DEPT_LIST
+조직을 구성하는 부서 이름은,DEPT_LIST
+부서명 전체를 한눈에 보고 싶다,DEPT_LIST
+어느 부서들이 운영되고 있나,DEPT_LIST
+사내 부서 구분을 알고 싶어,DEPT_LIST
+부서별 명칭만 뽑아 줘,DEPT_LIST
+회사 조직 단위의 리스트가 필요해,DEPT_LIST
+등록 부서 이름을 확인하고 싶습니다,DEPT_LIST
+부서 종류를 나열할 수 있니,DEPT_LIST
+우리 회사의 부서 구성이 궁금하다,DEPT_LIST
+생산팀에 소속된 사람들을 알려 줘,EMP_LIST
+사내 구성원 이름을 보고 싶어,EMP_LIST
+근무 중인 인력의 이름은,EMP_LIST
+영업부에는 어떤 사람들이 있나요,EMP_LIST
+직원 인적 사항 목록이 필요해,EMP_LIST
+재직자 이름을 쭉 나열해,EMP_LIST
+인사부에서 일하는 사람은 누구지,EMP_LIST
+부서별 소속 인원을 명단으로 출력해,EMP_LIST
+우리 회사 사람들의 리스트를 열어,EMP_LIST
+현재 사원 명부를 확인하고 싶습니다,EMP_LIST
+우리 회사에서 일하는 사람은 총 몇 명,EMP_COUNT
+생산팀 정원이 아니라 실제 근무 인원은 몇 명,EMP_COUNT
+재직자 머릿수를 세어 줘,EMP_COUNT
+사내 인력 규모를 숫자로 확인할래,EMP_COUNT
+영업부 소속 인원은 몇 사람인가요,EMP_COUNT
+부서별로 사람 수를 집계해 줘,EMP_COUNT
+지금 근무하는 사원이 얼마나 있나요,EMP_COUNT
+현재 직원 총원은,EMP_COUNT
+인사팀 구성원이 몇 명인지 궁금해,EMP_COUNT
+퇴직자를 빼면 인원이 몇 명이야,EMP_COUNT
+직원 한 명 기준 연간 급여는 평균 얼마인가요,SALARY_AVG
+생산부의 연봉 평균액을 알고 싶다,SALARY_AVG
+사람당 일 년치 급여의 평균을 구해,SALARY_AVG
+영업팀 연간 보수 평균치를 출력해,SALARY_AVG
+전체 사원의 평균적인 연봉 수준은,SALARY_AVG
+연봉 총액을 직원 수로 나눈 값은,SALARY_AVG
+부서 단위로 평균 연간 급여를 집계해,SALARY_AVG
+재직자들이 일 년에 평균 얼마를 받나요,SALARY_AVG
+연간 보수의 평균값이 필요해,SALARY_AVG
+우리 회사의 인당 평균 연봉은,SALARY_AVG
+우리 회사가 인력에 지출한 비용 전체는,LABOR_COST
+생산부 고용 비용의 합산 금액이 필요해,LABOR_COST
+올해 사람을 고용하는 데 든 비용은 총 얼마인가요,LABOR_COST
+영업팀 인건비 지출 합계를 출력해,LABOR_COST
+부서 단위 인력 비용 총액을 집계해,LABOR_COST
+한 달 동안 발생한 인건비를 모두 더해,LABOR_COST
+전체 고용 비용 규모를 확인하고 싶어,LABOR_COST
+지난해 회사 인건비 총합은,LABOR_COST
+인력 유지에 사용한 인건비 총액은 얼마지,LABOR_COST
+사원 관련 인건비 전체 금액을 구해,LABOR_COST
+김 과장이 업무 평가에서 받은 결과는,PERFORMANCE
+생산팀 목표 달성 수준을 알고 싶어,PERFORMANCE
+사원별 실적 점수를 출력해,PERFORMANCE
+영업부의 이번 분기 업무 성과는,PERFORMANCE
+개인 평가 결과가 어떻게 나왔나요,PERFORMANCE
+직원의 목표 대비 실적을 확인해,PERFORMANCE
+부서 성과 기록을 열람하고 싶다,PERFORMANCE
+올해 사원 성과 점수는 얼마인가요,PERFORMANCE
+업무 수행 평가 결과를 보여 줘,PERFORMANCE
+생산부 목표 달성 실적을 조회해,PERFORMANCE
+관리자가 인정받은 전략 기여 금액은,CONTRIBUTION
+직원이 회사 가치 창출에 얼마나 기여했나요,CONTRIBUTION
+생산부에 귀속된 기여 금액을 출력해,CONTRIBUTION
+간접 기여 가치의 내역이 필요해,CONTRIBUTION
+사원별 직접 기여액을 알고 싶어,CONTRIBUTION
+김 과장의 전략적 기여 기록은,CONTRIBUTION
+부서별 인정 기여 가치를 집계해,CONTRIBUTION
+직원의 간접 기여분을 확인하고 싶다,CONTRIBUTION
+전략 기여 가치가 높은 사람을 찾아 줘,CONTRIBUTION
+개인에게 배분된 기여 금액을 조회해,CONTRIBUTION
+생산팀과 영업팀의 성과를 나란히 놓아 줘,COMPARISON
+어느 부서가 다른 부서보다 비용이 더 많이 드나,COMPARISON
+두 사원의 평가 결과는 얼마나 차이 나지,COMPARISON
+직급에 따라 연봉 격차가 있는지 알려 줘,COMPARISON
+관리직과 일반직의 기여 수준을 대조해,COMPARISON
+부서 간 인건비 차액을 계산해,COMPARISON
+김 과장보다 이 과장의 점수가 높은가,COMPARISON
+생산부와 영업부의 기여 가치를 견줘 줘,COMPARISON
+부서별 업무 실적의 상대적 차이가 궁금해,COMPARISON
+두 직원의 연간 보수를 비교하고 싶다,COMPARISON
+급여가 증가할 때 평가 점수도 증가하는 경향이 있나,CORRELATION
+연봉과 실적 사이의 피어슨 계수를 산출해,CORRELATION
+근속기간과 성과 점수가 얼마나 함께 변하나요,CORRELATION
+부서 인원과 기여 가치 사이에 통계적 연관성이 있나,CORRELATION
+업무시간과 성과의 선형 상관 정도를 알고 싶어,CORRELATION
+비용과 실적 간 상관계수는 얼마인가요,CORRELATION
+보수와 기여 가치의 상관분석 결과를 구해,CORRELATION
+인건비와 평가 점수가 음의 상관인지 확인해,CORRELATION
+연봉과 성과의 r값을 출력해,CORRELATION
+직원 수와 실적 사이의 상관성을 측정해,CORRELATION
+지난 5년 동안 업무 성과의 흐름은 어땠나요,TREND
+인건비가 월마다 증가하는 경향인지 확인해,TREND
+해마다 연봉 수준이 어떻게 달라졌는지 알려 줘,TREND
+생산부 실적의 시간적 변화가 궁금해,TREND
+분기 단위 기여 가치의 흐름을 분석해,TREND
+재직 인원 규모가 장기적으로 늘고 있나,TREND
+영업팀 비용의 연도별 변동 방향을 확인해,TREND
+최근 몇 년간 평가 점수의 상승세를 보고 싶어,TREND
+월별 인력 규모의 변화 과정을 출력해,TREND
+시간 순서대로 성과 추이를 분석하고 싶다,TREND

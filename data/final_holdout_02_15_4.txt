@@ -1,0 +1,19 @@
+============================================================
+02-15-4 최초 독립 시험 결과
+============================================================
+시험 데이터: data\testing.csv
+시험 질문: 100개
+기존 TF-IDF 정답: 73/100
+기존 정확도: 73%
+2중 판단 정답: 86/100
+2중 판단 정확도: 86%
+기존 Macro F1: 0.7030
+2중 판단 Macro F1: 0.8565
+오답 → 정답: 13개
+정답 → 오답: 0개
+판단 근거별 건수: {'NO_EVIDENCE': 60, 'LIST_DEPARTMENT': 1, 'LIST_EMPLOYEE': 5, 'COUNT_EMPLOYEE': 6, 'SCALE_EMPLOYEE': 1, 'AVERAGE_SALARY': 8, 'UNRESOLVED_AVERAGE': 1, 'UNRESOLVED_SCALE': 1, 'ANALYSIS': 17}
+프로그램 SHA256: b65b1dd00925ac88d1c581e25bc854ea7bb98310809e760ee187074f3309bee3
+시험 데이터 SHA256: f2d093cf38008aac5489b367dfb1d7296dc04ed1ca079ebcb7d0882df7eabd65
+외부 API/Ollama 호출: 없음
+ERPModuleV2·Oracle 변경: 없음
+기존 연구 데이터 변경: 없음
