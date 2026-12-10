@@ -1,0 +1,24 @@
+# I01 EMP_COUNT 최소 연결 체크포인트
+
+2026-12-10. 기준 연구c807173/ERP c344794. 기존 미커밋 STATUS/I01_checkpoint는 그대로 보존하며 이 작업에 혼입하지 않는다.
+
+## 구현
+
+erp_interpret.py는 신뢰된 Java 조직 snapshot·bounded transcript를 기존 load_model/Nlu/Dialogue에 전달해해석후보만stdout JSON으로반환한다. DB/업무집계/직원명단/HTTP세션/키·업무실행권한없음, gate=false. core nlu/dialogue/model/학습평가자료변경없음. 실제모델환경과ERP FastAPI환경이달라서기존FastAPI가고정로컬연구Python을shell없이호출한다.재학습없음. 문장별실험파일추가없음.
+
+## 현재 검증
+
+신규 tests/test_erp_interpret.py5 PASS/FAIL0/ERROR0/SKIP0(3.487초). 실제예시질문은EMP_COUNT·조직SALES_T1·2025-12-31·measures누락으로1회확인, 실제직원수답변후HEADCOUNT/ANALYSIS_READY. 전환승인/거절·예산3·복수조직/FTE/하위포함/명단미지원·동명미확정·runtime fit금지검증. 기존95 PASS는관련코드/모델불변의c807173결과를재사용하며이번재실행아님. ERP 실제worker subprocess3.375초/정상해석확인. Java집계/실권한·감사는ERP체크포인트에서별도구분한다.
+
+## 다음
+
+ERP경계/보안회귀·빌드후새POST경로실로그인/부여전차단→임시grant적용→자연어/확인답변→기존집계/실감사→정확회수/기존세션차단을확인한다.현재이번grant/서버미적용. core95·동결평가재실행/학습금지. 완료후이작업신규어댑터/테스트/이체크포인트만보안검토하여연구저장소별도commit/push예정. 기존STATUS수정/미추적I01_checkpoint는그대로남긴다.
+
+
+## 실제 새 경로 완료 — 2026-12-10
+
+ERP POST /api/chatbot/emp-count에서실제사용자계정1/DEVELOPER/기존HR grant·인가조직snapshot만받아실저장모델해석. 질문'2025년12월31일영업가상팀1의재직인원수는?'→EMP_COUNT·조직SALES_T1·날짜확정·measures누락1회→'실제직원수'→HEADCOUNT/ANALYSIS_READY → Java기존chart·필수감사 → HTTP200 COUNT_RESULT/영업가상팀1/2025-12-31/headcount10/synthetictrue. worker에는직원/chart/결과·로그인쿠키/DB정보를보내지않는다. gatefalse·기존상태/질문예산그대로, 임의FTE/하위/복수조직변환없음.
+
+ERP실인증새경로부여전403·임시grant적용후응답·정확회수COMMIT후같은세션403 PASS. 실감사성공사이클READ8/[1,7]확인, grant최종0·이번서버종료. 중간요청/502실패는즉시회수하고ERP체크포인트에보존, 추가분석/리팩터링/테스트재실행없이마지막실응답/감사/회수완료. 실재타dataset/실감사장애/전체ERP보안인수는미검증.
+
+연구신규5 PASS, 기존95 PASS는core/model/데이터불변으로재사용. ERP선택Java23/Python11 PASS·WAR완료. 이번신규3파일만commit/push하며기존docs/STATUS.md수정·미추적docs/I01_checkpoint.md는그대로보존/혼입하지않는다. baseline c807173, 최종SHA는실제이력/완료보고확인. 후속기능미착수.
