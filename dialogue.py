@@ -282,11 +282,14 @@ class Dialogue:
                 return self._advance()
         if not selected:
             return None
+        remainder = text.split(maxsplit=1)[1] if first_word in YES and len(text.split(maxsplit=1)) == 2 else ""
+        incoming = self.nlu.analyze(remainder, turn_id=turn_id) if remainder else None
+        if incoming is not None and "MODEL_ERROR" in incoming.hold_reasons:
+            return self._reply("MODEL_ERROR", "모델 의도 분류에 실패했습니다. 기존 조건을 유지하며 조회는 실행하지 않습니다.", include_current=False)
         if not self._confirm_organization(selected[0], turn_id):
             return self._advance()
-        remainder = text.split(maxsplit=1)[1] if first_word in YES and len(text.split(maxsplit=1)) == 2 else ""
-        if remainder:
-            self._merge(self.nlu.analyze(remainder, turn_id=turn_id))
+        if incoming is not None:
+            self._merge(incoming)
         self.pending = None
         return self._advance()
 
@@ -320,6 +323,8 @@ class Dialogue:
                     result.message = "이전 질문을 복원했습니다. " + result.message
                 return result
             incoming = self.nlu.analyze(text, turn_id=turn_id)
+            if "MODEL_ERROR" in incoming.hold_reasons:
+                return self._reply("MODEL_ERROR", "모델 의도 분류에 실패했습니다. 기존 조건을 유지하며 조회는 실행하지 않습니다.", include_current=False)
             if self._independent(incoming) and incoming.scope_decision != "UNRECOGNIZED":
                 self.switch_candidate = deepcopy(incoming)
                 return self._ask_switch()
@@ -344,6 +349,8 @@ class Dialogue:
             if len(groups) == 1:
                 key, offered = groups[0]
                 incoming = self.nlu.analyze(text, turn_id=turn_id, expected=expected)
+                if "MODEL_ERROR" in incoming.hold_reasons:
+                    return self._reply("MODEL_ERROR", "모델 의도 분류에 실패했습니다. 기존 조건을 유지하며 조회는 실행하지 않습니다.", include_current=False)
                 if self._independent(incoming):
                     self.switch_candidate = deepcopy(incoming)
                     return self._ask_switch()
@@ -356,6 +363,8 @@ class Dialogue:
             # Keep existing slots; "both" cannot silently select multiple groups.
             return self._advance()
         incoming = self.nlu.analyze(text, turn_id=turn_id, expected=expected)
+        if "MODEL_ERROR" in incoming.hold_reasons:
+            return self._reply("MODEL_ERROR", "모델 의도 분류에 실패했습니다. 기존 조건을 유지하며 조회는 실행하지 않습니다.", include_current=False)
         if self.current and self.current.status == "LIMIT_REACHED":
             clear_request = bool(incoming.operations and (incoming.organizations or incoming.filters or incoming.scope == "COMPANY"))
             unsupported_request = incoming.parse_status in {"OUT_OF_SCOPE", "IN_DOMAIN_UNSUPPORTED"}

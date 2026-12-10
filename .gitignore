@@ -49,3 +49,6 @@ htmlcov/
 Thumbs.db
 
 # Research CSV/Markdown/JSON evidence is intentionally tracked.
+
+# Approved M01 locally generated pipeline only
+!models/intent-v1.joblib

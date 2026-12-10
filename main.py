@@ -1,4 +1,4 @@
-"""Thin research CLI. No model is trained/loaded and no ERP operation executes."""
+"""Thin research CLI. Optional trusted saved model; no training or ERP operation executes."""
 import argparse
 from dataclasses import asdict
 from datetime import datetime, timezone, timedelta
@@ -46,15 +46,24 @@ def main(argv=None, *, input_fn=input, output_fn=print):
     parser.add_argument('--as-of', help='업무 기준일 YYYY-MM-DD; 기본 Asia/Seoul 현재 날짜')
     parser.add_argument('--max-clarifications', type=int, default=3)
     parser.add_argument('--debug', action='store_true', help='구조화된 연구 진단 JSON 출력')
+    parser.add_argument('--model', action='store_true', help='검증된 로컬 intent-v1 저장 모델 사용; 재학습 없음')
     parser.add_argument('--demo', action='store_true', help='명시적으로 합성 조직 네 개 사용')
     parser.add_argument('--sequential', action='store_true', help='한 항목씩 질문하는 호환 모드')
     args = parser.parse_args(argv)
     business_date = datetime.strptime(args.as_of, '%Y-%m-%d').date() if args.as_of else datetime.now(timezone(timedelta(hours=9))).date()
     organizations = [Organization('DEMO-01', '기획실'), Organization('DEMO-02', '연구실'),
                      Organization('DEMO-03', '영업부'), Organization('DEMO-04', '생산팀')] if args.demo else []
-    chat = Dialogue(Nlu(business_date=business_date, allowed_orgs=organizations),
+    model = None
+    if args.model:
+        from model_store import load_model, ModelError
+        try:
+            model = load_model()
+        except ModelError:
+            output_fn('MODEL_ERROR: 승인된 로컬 모델을 불러오지 못했습니다. 모델 파일·해시·의존성을 확인하세요. 질문 처리를 시작하지 않습니다.')
+            return 2
+    chat = Dialogue(Nlu(business_date=business_date, allowed_orgs=organizations, model=model),
                     max_clarifications=args.max_clarifications, batch_questions=not args.sequential)
-    output_fn('연구용 질문 해석 · 실제 ERP 실행 없음 · TF-IDF 모델 미주입(학습/저장 안 함)')
+    output_fn('연구용 질문 해석 · 실제 ERP 실행 없음 · ' + ('저장 TF-IDF + LinearSVC intent-v1 사용' if args.model else 'TF-IDF 모델 미주입(학습/저장 안 함)'))
     output_fn('조직: 합성 fixture' if args.demo else '허용 조직 목록 미주입; 실제 조직을 확인하지 않음')
     response = chat.view()
 

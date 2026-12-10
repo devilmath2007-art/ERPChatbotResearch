@@ -2,7 +2,7 @@
 
 The five legacy definitions below are extracted unchanged from 02_15_3.
 TF-IDF(char, 2..4) + LinearSVC(random_state=42) remains an injected model;
-there is no serialized model, implicit constructor, fit, or model loader here.
+trusted model loading is isolated in model_store; no fit or model loader here.
 """
 from __future__ import annotations
 
@@ -12,6 +12,8 @@ from decimal import Decimal, localcontext
 from difflib import get_close_matches
 from typing import Protocol
 import re
+
+from model_store import LABELS as INTENT_LABELS
 
 MODEL_SPEC = {"vectorizer": "TfidfVectorizer", "analyzer": "char",
               "ngram_range": (2, 4), "classifier": "LinearSVC", "random_state": 42}
@@ -441,13 +443,23 @@ class Nlu:
         has_domain = bool(value.organizations or BUSINESS.search(text) or value.filters)
         value.scope_decision = "ERP_CANDIDATE" if has_domain else "UNRECOGNIZED"
         if self.model is not None and has_domain:
-            predicted = self.model.predict([text])
-            if len(predicted) != 1 or not isinstance(predicted[0], str):
-                raise ValueError("Classifier must return one intent string")
-            value.first_intent = predicted[0]
+            try:
+                predicted = self.model.predict([text])
+                if len(predicted) != 1 or not isinstance(predicted[0], str) or predicted[0] not in INTENT_LABELS:
+                    raise ValueError("Classifier returned an unknown intent")
+                value.first_intent = predicted[0]
+            except Exception:
+                value.parse_status = "IN_DOMAIN_UNSUPPORTED"
+                value.hold_reasons = ["MODEL_ERROR", "TOOL_UNAVAILABLE"]
+                return value
         final, objects, operations, reason = second_stage(text, value.first_intent)
         value.intent_candidate, value.legacy_objects = final, sorted(objects)
         value.legacy_operations, value.legacy_reason = operations, reason
+        if self.model is not None and has_domain and not expected and not value.operations:
+            suggested = {"EMP_COUNT": "COUNT", "EMP_LIST": "LIST"}.get(final)
+            if suggested and (value.organizations or "EMPLOYEE" in objects):
+                # A classifier proposal requires explicit confirmation, never a silent slot default.
+                value.evidence['model_operation_candidate'] = suggested
         value.targets = sorted(set(objects) | ({"SALARY"} if value.pay_basis else set()) | ({"COMPANY"} if value.scope == "COMPANY" else set()))
         if value.organizations:
             value.targets = sorted(set(value.targets) | {"ORGANIZATION"})
