@@ -33,9 +33,9 @@ class PendingQuestion:
 class Task:
     id: str
     interpretation: Interpretation
-    questions_asked: int = 0
+    questions_asked: int = 0  # Questions issued by this task only.
     status: str = "ACTIVE"
-    budget_used: int = 0
+    budget_used: int = 0  # Shared episode allowance, inherited on approved switch.
 
 
 @dataclass(frozen=True)
@@ -85,8 +85,8 @@ class Dialogue:
         self.revision = 0
         self._turns = {}
         self._auto_turn = 0
-        # Budget belongs to the active task. Pending switch confirmations retain
-        # their existing shared allowance; a fresh task after closure starts at 0.
+        # The active task carries the episode budget, including approved switches.
+        # Task-local questions_asked can be smaller; a fresh episode starts at 0.
         self.clarification_budget_used = 0
         self.research_actions = tuple(a for a in ("COUNT", "LIST") if a in research_actions)
         self._view_id = str(uuid4())

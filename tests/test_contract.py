@@ -1405,5 +1405,67 @@ class TransitionConfirmationTests(unittest.TestCase):
                 self.assertIn("'월급은?' 입력의 의미를 아직 확정하지 못했습니다", message)
 
 
+
+class BudgetContractTests(unittest.TestCase):
+    pick = GuidanceTests.pick
+    choice = GuidanceTests.choice
+
+    def test_X01_repeated_approved_switches_and_return_share_episode(self):
+        instance = chat(max_clarifications=7)
+        first = instance.reply('기획실 인원은?')
+        saved = deepcopy(first.interpretation)
+        for text, used in (('영업부 인원은?', 3), ('기획실 인원은?', 5), ('연구실 인원은?', 7)):
+            pending = instance.reply(text)
+            self.assertEqual(pending.clarification_budget_used, used - 1)
+            result = instance.reply('응')
+            self.assertEqual(result.status, 'CLARIFICATION_REQUIRED')
+            self.assertEqual(result.questions_asked, 1)
+            self.assertEqual((result.clarification_budget_used, instance.current.budget_used), (used, used))
+            self.assertFalse(result.execution_gate.allowed)
+            self.assertLessEqual(len(instance.tasks), 2)
+            if used == 3:
+                self.assertEqual(instance.tasks[first.task_id].interpretation, saved)
+            if used == 5:
+                self.assertNotEqual(result.task_id, first.task_id)
+                self.assertEqual(result.interpretation.organizations, saved.organizations)
+        closed = instance.reply('영업부 인원은?')
+        self.assertEqual(closed.status, 'CLARIFICATION_LIMIT')
+        self.assertEqual(closed.clarification_budget_used, 7)
+        self.assertIsNone(closed.pending)
+        self.assertIsNone(instance.switch_candidate)
+
+    def test_X02_decline_then_return_does_not_refund_budget(self):
+        instance = chat(max_clarifications=5)
+        first = instance.reply('기획실 2025-12-31 인원수는?')
+        instance.reply('영업부 인원은?')
+        resumed = instance.reply('아니')
+        self.assertEqual(resumed.status, 'RESUME_PREVIOUS')
+        self.assertEqual(resumed.task_id, first.task_id)
+        self.assertEqual(resumed.interpretation, first.interpretation)
+        self.assertEqual(resumed.clarification_budget_used, 3)
+        instance.reply('영업부 인원은?')
+        result = instance.reply('아니')
+        self.assertEqual(result.clarification_budget_used, 5)
+        self.assertEqual(result.interpretation, first.interpretation)
+        closed = instance.reply('모르겠어요')
+        self.assertEqual(closed.status, 'CLARIFICATION_LIMIT')
+        self.assertEqual(closed.clarification_budget_used, 5)
+
+    def test_X03_old_response_and_choice_cannot_resume_suspended_task(self):
+        instance = chat()
+        first = instance.reply('기획실 인원은?', turn_id='original')
+        old_choice = self.choice(first, 'FTE')
+        pending = instance.reply('영업부 인원은?')
+        approval = self.choice(pending, '새 질문으로 전환')
+        active = self.pick(instance, approval)
+        snapshot = instance.snapshot()
+        for response in (self.pick(instance, old_choice), self.pick(instance, approval),
+                         instance.reply('기획실 인원은?', turn_id='original'),
+                         instance.reply('FTE', expected_revision=first.revision)):
+            self.assertIn(response.status, {'STALE_CHOICE', 'STALE_TURN'})
+            self.assertEqual(response.clarification_budget_used, active.clarification_budget_used)
+            self.assertFalse(response.execution_gate.allowed)
+        self.assertEqual(instance.snapshot(), snapshot)
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)
