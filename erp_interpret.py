@@ -119,5 +119,38 @@ def main():
             builtins.__import__ = _original_import
 
 
+def serve():
+    """Reuse only the trusted model. Each line creates a fresh interpretation/dialogue."""
+    from uuid import UUID
+    try:
+        started = time.perf_counter_ns()
+        model = load_model()
+        _timing("model_load_total", started)
+        print('{"apiVersion":1,"status":"READY"}', flush=True)
+        while True:
+            raw = sys.stdin.buffer.readline(65_537)
+            if not raw:
+                return 0
+            if len(raw) > 65_536 or not raw.endswith(b"\n"):
+                raise ValueError("Input limit")
+            request = json.loads(raw.decode("utf-8"))
+            UUID(request["requestId"])
+            started = time.perf_counter_ns()
+            result = interpret(request, model)
+            _timing("nlu_dialogue", started)
+            started = time.perf_counter_ns()
+            print(json.dumps(result, ensure_ascii=True), flush=True)
+            _timing("stdout_flush", started)
+            # No transcript/candidate snapshot is kept while waiting for another line.
+            del raw, request, result
+            re.purge()  # NLU's dictionary-bounded regex cache can contain organization names.
+    except Exception:
+        print('{"code":"INTERPRETATION_UNAVAILABLE"}', flush=True)
+        return 2
+    finally:
+        if _TIMING:
+            builtins.__import__ = _original_import
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(serve() if sys.argv[1:] == ["--serve"] else main())

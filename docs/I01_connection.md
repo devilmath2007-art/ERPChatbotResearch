@@ -29,3 +29,9 @@ ERP실인증새경로부여전403·임시grant적용후응답·정확회수COMMI
 - 신뢰된condamin Python3.12.16/동일cwd·argv(-B erp_interpret.py)·입출력계약·정제환경, 합성질문/조직1개로 진단2회+비진단대조1회. 격리상한15초(운영4초불변). 총5561.875/2374.525/2115.081ms, 세stdout JSON완전일치/gatefalse/exit0 PASS. 최초측정은시스템cold보장이아님·진단hook오버헤드별도정량화안함.
 - 진단1/2: 시작~entry47.305/45.838, stdlib16.933/16.485, Dialogue/NLU import91.992/71.100, 모델load전체5042.559/2013.312(이중sklearn계열import합5035.091/2007.619), 검증/역직렬화잔여7.468/5.693, NLU/Dialogue157.704/35.127, JSON직렬화0.021/0.022, stdoutflush0.014/0.013, 출력후종료/수집204.659/192.424ms. 잔여시간은load전체에서선택import시간을뺀값이며세부함수별실측이아님.
 - 선택 tests/test_erp_interpret.py5 PASS(1.743초), 전체/holdout/재학습/DB/ERP서버/권한실행없음. 반복새프로세스에서sklearn import·모델load가병목이며세부의존성/OS원인미확정. 제안은기존해석함수·저장모델을재사용하는관리형단일연구worker의기동시1회준비·요청별재사용(미구현/성능미검증). 요청4초/Java5·7초제한은유지하고기동준비/종료·실패회복·동시성상한을별도검증해야함.
+
+## 2026-12-11 연구 모델 상주 worker 모드 추가
+
+- erp_interpret.py --serve는기존신뢰저장모델1회load후READY JSON,이후줄단위기존request/response JSON처리. 기존단발main/stdout·선택stderr타이밍계약유지,각request의기존interpret가새Nlu/Dialogue를만들고처리후raw/request/result참조와조직정규식캐시정리. 사용자상태/권한캐시/학습없음. EOF정상종료/입력초과·잘못된프레임은일반오류JSON뒤종료,과거응답재사용없음.
+- 실제모델을사용한ERP관리자측로컬측정: 준비2199.545ms,5개준비후요청35.510/7.243/8.325/9.684/8.468ms,종료165.375ms. 같은process에서A/B조직·예산격리/A반복동일/gatefalse/소유잔존0 PASS. 연구선택serve3+기존어댑터5 PASS; 전체/holdout/재학습·데이터/모델변경없음. 실제ERP/권한/브라우저는미검증.
+- ERP FastAPI가준비15초/요청4초/대기열0·최대1회복구/종료를관리하며Java5·7초불변. 다음은별도승인된실통합검증. 기존연구STATUS변경/I01_checkpoint미추적보존,이번erp_interpret.py/tests/test_serve.py/기존STATUS·I01_connection만분리commit/push. 다른업무확장없음.

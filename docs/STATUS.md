@@ -1,5 +1,11 @@
 # ERPChatbotResearch — 현재 상태
 
+## 2026-12-11 연구 모델 상주 worker 모드 추가
+
+- erp_interpret.py --serve는기존신뢰저장모델1회load후READY JSON,이후줄단위기존request/response JSON처리. 기존단발main/stdout·선택stderr타이밍계약유지,각request의기존interpret가새Nlu/Dialogue를만들고처리후raw/request/result참조와조직정규식캐시정리. 사용자상태/권한캐시/학습없음. EOF정상종료/입력초과·잘못된프레임은일반오류JSON뒤종료,과거응답재사용없음.
+- 실제모델을사용한ERP관리자측로컬측정: 준비2199.545ms,5개준비후요청35.510/7.243/8.325/9.684/8.468ms,종료165.375ms. 같은process에서A/B조직·예산격리/A반복동일/gatefalse/소유잔존0 PASS. 연구선택serve3+기존어댑터5 PASS; 전체/holdout/재학습·데이터/모델변경없음. 실제ERP/권한/브라우저는미검증.
+- ERP FastAPI가준비15초/요청4초/대기열0·최대1회복구/종료를관리하며Java5·7초불변. 다음은별도승인된실통합검증. 기존연구STATUS변경/I01_checkpoint미추적보존,이번erp_interpret.py/tests/test_serve.py/기존STATUS·I01_connection만분리commit/push. 다른업무확장없음.
+
 ## 2026-12-11 I01 worker TIMEOUT 격리 측정
 
 - 기존 연구ee2d7a7에 erp_interpret.py의 ERP_WORKER_TIMING=1 선택 진단만 추가. stderr의 고정 stage/숫자만 기록, stdout JSON·기존 interpret/load_model·학습자료/모델 불변. 운영 FastAPI의 child 환경 allowlist에는 진단플래그가 없어 기본비활성. 기존 STATUS수정/I01_checkpoint미추적 보존.
