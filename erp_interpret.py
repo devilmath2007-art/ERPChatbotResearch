@@ -4,14 +4,45 @@ Java owns the session, revision and authorized organization snapshot. Replaying
 its bounded transcript reuses Dialogue transitions/budget without Python sessions.
 Only the trusted local FastAPI process invokes this entry point, never a shell.
 """
+import os
+import sys
+import time
+
+_TIMING = os.environ.get("ERP_WORKER_TIMING") == "1"
+
+def _timing(stage, start=None):
+    if _TIMING:
+        now = time.perf_counter_ns()
+        # Fixed stage names/numbers only; never log input, paths, credentials or model output.
+        sys.stderr.write('{"worker_timing":"%s","at_ns":%d,"elapsed_ms":%.3f}\n' %
+                         (stage, now, (now - start) / 1_000_000 if start is not None else 0))
+        sys.stderr.flush()
+
+_timing("entry")
+_import_started = time.perf_counter_ns()
 from datetime import date
 import json
 import re
-import sys
+_timing("stdlib_imports", _import_started)
 
+_import_started = time.perf_counter_ns()
 from dialogue import Dialogue
 from model_store import load_model
 from nlu import Nlu, Organization
+_timing("dialogue_nlu_imports", _import_started)
+
+if _TIMING:
+    import builtins
+    _original_import = builtins.__import__
+    def _timed_import(name, globals=None, locals=None, fromlist=(), level=0):
+        watched = globals is not None and globals.get("__name__") == "model_store" and name in {
+            "sklearn", "joblib", "sklearn.pipeline", "sklearn.feature_extraction.text", "sklearn.svm"}
+        started = time.perf_counter_ns() if watched else None
+        result = _original_import(name, globals, locals, fromlist, level)
+        if watched:
+            _timing("import:" + name, started)
+        return result
+    builtins.__import__ = _timed_import
 
 
 def interpret(request, model):
@@ -60,16 +91,32 @@ def interpret(request, model):
 
 def main():
     try:
+        started = time.perf_counter_ns()
         raw = sys.stdin.buffer.read(65_537)
         if len(raw) > 65_536:
             raise ValueError("Input limit")
-        result = interpret(json.loads(raw.decode("utf-8")), load_model())
-        print(json.dumps(result, ensure_ascii=True))
+        request = json.loads(raw.decode("utf-8"))
+        _timing("input_json", started)
+        started = time.perf_counter_ns()
+        model = load_model()
+        _timing("model_load_total", started)
+        started = time.perf_counter_ns()
+        result = interpret(request, model)
+        _timing("nlu_dialogue", started)
+        started = time.perf_counter_ns()
+        output = json.dumps(result, ensure_ascii=True)
+        _timing("serialize_json", started)
+        started = time.perf_counter_ns()
+        print(output, flush=True)
+        _timing("stdout_flush", started)
         return 0
     except Exception:
         # No traceback, credentials, original question or arbitrary model output.
         print('{"code":"INTERPRETATION_UNAVAILABLE"}')
         return 2
+    finally:
+        if _TIMING:
+            builtins.__import__ = _original_import
 
 
 if __name__ == "__main__":

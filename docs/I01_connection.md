@@ -22,3 +22,10 @@ ERP POST /api/chatbot/emp-count에서실제사용자계정1/DEVELOPER/기존HR g
 ERP실인증새경로부여전403·임시grant적용후응답·정확회수COMMIT후같은세션403 PASS. 실감사성공사이클READ8/[1,7]확인, grant최종0·이번서버종료. 중간요청/502실패는즉시회수하고ERP체크포인트에보존, 추가분석/리팩터링/테스트재실행없이마지막실응답/감사/회수완료. 실재타dataset/실감사장애/전체ERP보안인수는미검증.
 
 연구신규5 PASS, 기존95 PASS는core/model/데이터불변으로재사용. ERP선택Java23/Python11 PASS·WAR완료. 이번신규3파일만commit/push하며기존docs/STATUS.md수정·미추적docs/I01_checkpoint.md는그대로보존/혼입하지않는다. baseline c807173, 최종SHA는실제이력/완료보고확인. 후속기능미착수.
+
+## 2026-12-11 I01 worker TIMEOUT 격리 측정
+
+- 기존 연구ee2d7a7에 erp_interpret.py의 ERP_WORKER_TIMING=1 선택 진단만 추가. stderr의 고정 stage/숫자만 기록, stdout JSON·기존 interpret/load_model·학습자료/모델 불변. 운영 FastAPI의 child 환경 allowlist에는 진단플래그가 없어 기본비활성. 기존 STATUS수정/I01_checkpoint미추적 보존.
+- 신뢰된condamin Python3.12.16/동일cwd·argv(-B erp_interpret.py)·입출력계약·정제환경, 합성질문/조직1개로 진단2회+비진단대조1회. 격리상한15초(운영4초불변). 총5561.875/2374.525/2115.081ms, 세stdout JSON완전일치/gatefalse/exit0 PASS. 최초측정은시스템cold보장이아님·진단hook오버헤드별도정량화안함.
+- 진단1/2: 시작~entry47.305/45.838, stdlib16.933/16.485, Dialogue/NLU import91.992/71.100, 모델load전체5042.559/2013.312(이중sklearn계열import합5035.091/2007.619), 검증/역직렬화잔여7.468/5.693, NLU/Dialogue157.704/35.127, JSON직렬화0.021/0.022, stdoutflush0.014/0.013, 출력후종료/수집204.659/192.424ms. 잔여시간은load전체에서선택import시간을뺀값이며세부함수별실측이아님.
+- 선택 tests/test_erp_interpret.py5 PASS(1.743초), 전체/holdout/재학습/DB/ERP서버/권한실행없음. 반복새프로세스에서sklearn import·모델load가병목이며세부의존성/OS원인미확정. 제안은기존해석함수·저장모델을재사용하는관리형단일연구worker의기동시1회준비·요청별재사용(미구현/성능미검증). 요청4초/Java5·7초제한은유지하고기동준비/종료·실패회복·동시성상한을별도검증해야함.
