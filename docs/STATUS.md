@@ -1,5 +1,11 @@
 # ERPChatbotResearch — 현재 상태
 
+## 2026-12-14 I02-18-57 조직 표현 위치 기반 중복 제거 PASS
+
+- 기준 연구5b54600 / ERP1c6c238. 기존 I02-17 미커밋 변경과 미추적 문서 보존. extract_org의 원문 span으로 정확 조직명 내부의 부분 표현만 제거하고 다른 위치의 조직은 유지. resolve_org/모델/학습자료 불변.
+- 기준 코드에서 신규 테스트 1 FAIL/0 ERROR(조직 2개 추출)를 재현. 수정 후 저장 모델 어댑터12 + 기존 NLU/Dialogue 계약88 = 100 PASS/0 FAIL/0 ERROR/0 SKIP. RD 단일 ANALYSIS_READY, 다른 위치 복수 조직 UNSUPPORTED, 동명/유사/미등록 보호 확인. 전체 테스트·재학습 없음.
+- 이번 변경 nlu.py/tests/test_erp_interpret.py/본 STATUS 3개, 신규0. 기존 I02-17 변경은 commit에서 제외. 실제 ERP 권한·감사·브라우저 NOT TESTED, DB/서버 조작 없음. 검토 후 이번 변경만 commit/push. 다음 단계 사용자 승인 대기.
+
 ## 2026-12-11 연구 모델 상주 worker 모드 추가
 
 - erp_interpret.py --serve는기존신뢰저장모델1회load후READY JSON,이후줄단위기존request/response JSON처리. 기존단발main/stdout·선택stderr타이밍계약유지,각request의기존interpret가새Nlu/Dialogue를만들고처리후raw/request/result참조와조직정규식캐시정리. 사용자상태/권한캐시/학습없음. EOF정상종료/입력초과·잘못된프레임은일반오류JSON뒤종료,과거응답재사용없음.

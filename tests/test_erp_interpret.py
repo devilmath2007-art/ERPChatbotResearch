@@ -19,6 +19,40 @@ class ErpAdapterTests(unittest.TestCase):
                 "candidateVersion": "snapshot", "organizations": [{"id": "SALES_T1", "name": "영업 가상 팀1"},
                 {"id": "FIN", "name": "회계재무"}], "messages": messages}
 
+    def test_exact_org_span_is_not_a_second_fuzzy_organization(self):
+        from nlu import Organization, extract_org
+        orgs = [Organization('RD', '연구개발 (가상)'),
+                Organization('RD_T1', '연구개발 가상 팀1'),
+                Organization('RD_T2', '연구개발 가상 팀2')]
+        question = '2025-12-31 기준 연구개발 (가상) 부서의 직접 주 소속 직원 수 알려줘'
+        entities = extract_org(question, orgs)
+        self.assertEqual(len(entities), 1)
+        self.assertEqual(entities[0].selected.id, 'RD')
+        request = self.request([question])
+        request['organizations'] = [{'id': o.id, 'name': o.name} for o in orgs]
+        result = interpret(request, self.model)
+        self.assertEqual(result['status'], 'ANALYSIS_READY')
+        self.assertEqual(result['organizations'], [{'dataset': request['dataset'], 'id': 'RD'}])
+        # The same partial expression at a different position is still real input.
+        for suffix in (' 연구개발 직원 수', ' 연구개발 가상 팀1 직원 수'):
+            request['messages'] = [question + suffix]
+            self.assertEqual(len(extract_org(request['messages'][0], orgs)), 2)
+            self.assertEqual(interpret(request, self.model)['status'], 'UNSUPPORTED')
+
+    def test_org_span_resolution_keeps_confirmation_and_unknown_guards(self):
+        from nlu import Organization, extract_org
+        cases = [('기획실', [Organization('A', '기획실')], 'EXACT'),
+                 ('기획실', [Organization('A', '기획실'), Organization('B', '기획실')], 'AMBIGUOUS'),
+                 ('영업팀', [Organization('A', '영업부')], 'CONFIRM_REQUIRED'),
+                 ('미등록부', [], 'NOT_FOUND')]
+        for name, orgs, status in cases:
+            with self.subTest(name=name, status=status):
+                entities = extract_org(name + ' 직원 수', orgs)
+                self.assertEqual(len(entities), 1)
+                self.assertEqual(entities[0].status, status)
+                if status != 'EXACT':
+                    self.assertIsNone(entities[0].selected)
+
     def test_actual_question_and_headcount_confirmation(self):
         messages = ['2025년 12월 31일 영업 가상 팀1의 재직 인원수는?']
         first = interpret(self.request(messages), self.model)

@@ -329,20 +329,27 @@ def resolve_org(name, allowed_orgs):
 
 def extract_org(text, allowed_orgs):
     # Keep original suffix grammar and add dictionary-bounded mention resolution.
-    names = [m[1] for m in ORG_PATTERN.finditer(text)]
+    mentions = [(m[1], *m.span(1)) for m in ORG_PATTERN.finditer(text)]
+    exact_mentions = []
     boundary = r"(?=은|는|이|가|의|에|에서|마다|별|와|과|인원|직원|명단|목록|\s|$|[?？])"
     for org in allowed_orgs:
-        if re.search(re.escape(org.name) + boundary, text):
-            names.append(org.name)
-    for token in re.findall(r"[가-힣]+", text):
+        for match in re.finditer(re.escape(org.name) + boundary, text):
+            exact_mentions.append((org.name, *match.span()))
+    mentions.extend(exact_mentions)
+    for match in re.finditer(r"[가-힣]+", text):
+        token = match[0]
         value = re.sub(r"(?:에서|마다|은|는|이|가|의|에|별|와|과)$", "", token)
-        if not value or value in names or BUSINESS.fullmatch(value) or value in {"현재", "오늘", "지금", "작년", "올해", "둘", "다"}:
+        if not value or BUSINESS.fullmatch(value) or value in {"현재", "오늘", "지금", "작년", "올해", "둘", "다"}:
             continue
         if value.endswith("조직") or get_close_matches(value, list(dict.fromkeys(o.name for o in allowed_orgs)), n=1, cutoff=0.55):
-            names.append(value)
-    # A longer extracted mention must not hide an exact dictionary match.
-    exact_names = {o.name for o in allowed_orgs if o.name in names}
-    names = [n for n in names if n in exact_names or not any(x in n for x in exact_names)]
+            mentions.append((value, match.start(), match.start() + len(value)))
+    # Suppress overlapping extraction fragments only at this exact occurrence.
+    # Also retain the original protection against a greedy suffix wrapping an
+    # exact name, without hiding independently mentioned organizations.
+    names = [name for name, start, end in mentions if not any(
+        (left <= start and end <= right and (left, right) != (start, end))
+        or (start <= left and right <= end and name != exact and exact in name)
+        for exact, left, right in exact_mentions)]
     return [resolve_org(n, allowed_orgs) for n in dict.fromkeys(names)]
 
 
