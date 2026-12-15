@@ -19,6 +19,95 @@ class ErpAdapterTests(unittest.TestCase):
                 "candidateVersion": "snapshot", "organizations": [{"id": "SALES_T1", "name": "영업 가상 팀1"},
                 {"id": "FIN", "name": "회계재무"}], "messages": messages}
 
+    def test_natural_lookup_seven_questions(self):
+        cases = [('SYN-E00001','EMP_REPORT','SYN-E00001'),
+          ('2025-12-31 기준 직원 SYN-E00032의 상세 정보를 보여줘.','EMP_REPORT','SYN-E00032'),
+          ('SYN-E00001의 평가 결과를 보여줘','EMP_REPORT','SYN-E00001'),
+          ('기획실','DEPT_LIST',None),('기획실 직원 명단','EMP_LIST',''),
+          ('기획실의 평가 통계','DEPT_STATS',''),('이 직원의 평가 추세를 보여줘','EMP_TREND','@CURRENT')]
+        for question,intent,query in cases:
+            with self.subTest(question=question):
+                request=self.request([question]);request['organizations'].append({'id':'PLAN','name':'기획실'})
+                result=interpret(request,self.model)
+                self.assertEqual(result['status'],'ANALYSIS_READY')
+                self.assertEqual(result['intent'],intent);self.assertEqual(result.get('employee_query'),query)
+                self.assertEqual(result['budget_used'],0);self.assertFalse(result['gate_allowed'])
+
+    def test_employee_particles_names_positions_and_invalid_identifiers(self):
+        cases = [('직원 SYN-E00032의 상세 정보','SYN-E00032'),('직원 SYN-E00032 의 상세 정보','SYN-E00032'),
+          ('syn-e00032 직원 정보','SYN-E00032'),('직원 김철수의 상세 정보','김철수'),('김철수 직원 정보','김철수')]
+        for question,query in cases:
+            with self.subTest(question=question):
+                result=interpret(self.request([question]),self.model)
+                self.assertEqual(result['status'],'ANALYSIS_READY');self.assertEqual(result['employee_query'],query)
+        for question in ['SYN-INVALID 직원 정보','직원 ???의 상세 정보']:
+            result=interpret(self.request([question]),self.model);self.assertTrue(result.get('employee_query'))
+        self.assertNotEqual(interpret(self.request(['SYN-E00001 SYN-E00032 직원 정보']),self.model)['status'],'ANALYSIS_READY')
+
+    def test_pending_employee_change_uses_switch_and_does_not_merge_old_identity(self):
+        from dialogue import Dialogue
+        from nlu import Nlu,Organization
+        from datetime import date
+        d=Dialogue(Nlu(business_date=date(2026,12,14),model=self.model,allowed_orgs=[Organization('A','연구실'),Organization('B','연구실')]))
+        first=d.reply('연구실 SYN-E00001 직원 정보 보여줘',turn_id='0')
+        self.assertEqual(first.status,'ENTITY_CONFIRMATION_REQUIRED')
+        switch=d.reply('SYN-E00032 직원 정보 보여줘',turn_id='1')
+        self.assertEqual(switch.status,'ASK_SWITCH_CONFIRMATION')
+        result=d.reply('응',turn_id='2')
+        self.assertEqual(result.interpretation.employee_query,'SYN-E00032');self.assertEqual(result.interpretation.organizations,[])
+        self.assertEqual(result.status,'ANALYSIS_READY');self.assertEqual(result.clarification_budget_used,2)
+
+    def test_lookup_period_and_unknown_organization_stay_bounded(self):
+        value=interpret(self.request(['SYN-E00001 평가 추세 2025-01-01~2026-01-01']),self.model)
+        self.assertEqual(value['query_period'],['2025-01-01','2026-01-01']);self.assertEqual(value['intent'],'EMP_TREND')
+        self.assertNotEqual(interpret(self.request(['미등록부 직원 명단']),self.model)['status'],'ANALYSIS_READY')
+
+    def test_personnel_information_repro_needs_no_measure_confirmation(self):
+        questions = ['영업 가상 팀1 인원 정보, 2025-01-01',
+                     '영업 가상 팀1 직원 정보, 2025-01-01',
+                     '영업 가상 팀1 직원 상세 정보, 2025-01-01',
+                     '2025-01-01 영업 가상 팀1 인원 정보']
+        for question in questions:
+            with self.subTest(question=question):
+                value = interpret(self.request([question]), self.model)
+                self.assertEqual(value['status'], 'ANALYSIS_READY')
+                self.assertEqual(value['intent'], 'EMP_REPORT')
+                self.assertEqual(value['operations'], ['LIST'])
+                self.assertEqual(value['measures'], [])
+                self.assertEqual(value['employee_query'], '')
+                self.assertEqual(value['as_of'], '2025-01-01')
+                self.assertEqual(value['budget_used'], 0)
+                self.assertFalse(value['gate_allowed'])
+
+    def test_personnel_information_keeps_organization_confirmation_and_count_fte_policy(self):
+        for question in ['영업 가상 팀1 인원 수, 2025-01-01', '영업 가상 팀1 몇 명, 2025-01-01']:
+            value = interpret(self.request([question]), self.model)
+            self.assertEqual(value['intent'], 'EMP_COUNT')
+            self.assertEqual(value['operations'], ['COUNT'])
+        for question in ['영업 가상 팀1 FTE, 2025-01-01', '영업 가상 팀1 인원 정보 FTE, 2025-01-01']:
+            self.assertEqual(interpret(self.request([question]), self.model)['status'], 'UNSUPPORTED')
+        request = self.request(['연구실 인원 정보, 2025-01-01'])
+        request['organizations'] = [{'id':'A','name':'연구실'},{'id':'B','name':'연구실'}]
+        value = interpret(request, self.model)
+        self.assertEqual(value['status'], 'ENTITY_CONFIRMATION_REQUIRED')
+        self.assertEqual(value['missing_required'], ['organization'])
+        request['messages'].append('B')
+        value = interpret(request, self.model)
+        self.assertEqual((value['status'], value['intent']), ('ANALYSIS_READY', 'EMP_REPORT'))
+        self.assertEqual(value['budget_used'], 1)
+        self.assertEqual(value['as_of'], '2025-01-01')
+
+    def test_employee_report_name_code_and_department(self):
+        for question, query in [('김철수 직원 정보 보여줘.', '김철수'), ('김정의 직원 정보 보여줘.', '김정의'), ('SYN-E00001 직원 정보 보여줘', 'SYN-E00001'), ('2025-12-31 기준 영업 가상 팀1 부서 직원 정보 보여줘.', '')]:
+            with self.subTest(question=question):
+                value = interpret(self.request([question]), self.model)
+                self.assertEqual(value['status'], 'ANALYSIS_READY')
+                self.assertEqual(value['intent'], 'EMP_REPORT')
+                self.assertEqual(value['employee_query'], query)
+                self.assertFalse(value['gate_allowed'])
+        value = interpret(self.request(['2025-12-31 기준 영업 가상 팀1 부서 직원 정보 보여줘.']), self.model)
+        self.assertEqual(value['organizations'], [{'dataset': self.request([])['dataset'], 'id': 'SALES_T1'}])
+
     def test_exact_org_span_is_not_a_second_fuzzy_organization(self):
         from nlu import Organization, extract_org
         orgs = [Organization('RD', '연구개발 (가상)'),
@@ -79,7 +168,7 @@ class ErpAdapterTests(unittest.TestCase):
 
     def test_unsupported_modes_are_not_mapped_to_count(self):
         for text in ('2025-12-31 영업 가상 팀1 FTE 인원은?', '2025-12-31 영업 가상 팀1 하위 포함 직원 수',
-                     '2025-12-31 영업 가상 팀1 직원 명단', '2025-12-31 영업 가상 팀1 회계재무 직원 수'):
+                     '2025-12-31 영업 가상 팀1 회계재무 직원 수'):
             result = interpret(self.request([text]), self.model)
             self.assertEqual(result['status'], 'UNSUPPORTED')
             self.assertFalse(result['gate_allowed'])
@@ -91,6 +180,70 @@ class ErpAdapterTests(unittest.TestCase):
         request['organizations'] = [{'id': 'A', 'name': '연구실'}, {'id': 'B', 'name': '연구실'}]
         request['messages'] = ['2025-12-31 연구실 직원 수']
         self.assertNotEqual(interpret(request, self.model)['status'], 'ANALYSIS_READY')
+
+    def test_named_organization_list_is_not_an_employee_list(self):
+        request=self.request(['영업부 목록 보여줘'])
+        request['organizations']=[{'id':'SALES','name':'영업부'}]
+        result=interpret(request,self.model)
+        self.assertEqual(result['intent'],'DEPT_LIST')
+        self.assertEqual(result['status'],'ANALYSIS_READY')
+        self.assertEqual(result['operations'],['LIST'])
+        self.assertEqual(result['organizations'],[{'dataset':request['dataset'],'id':'SALES'}])
+
+    def test_department_list_without_selection_does_not_invent_a_date_or_allowlist(self):
+        result=interpret(self.request(['부서 목록 보여줘']),self.model)
+        self.assertEqual((result['intent'],result['status']),('DEPT_LIST','ANALYSIS_READY'))
+        self.assertEqual(result['organizations'],[])
+        self.assertIsNone(result['as_of'])
+        self.assertEqual((result['missing_required'],result['budget_used']),([],0))
+        self.assertFalse(result['gate_allowed'])
+
+    def test_department_duplicate_names_require_id_confirmation(self):
+        request=self.request(['연구실 목록 보여줘'])
+        request['organizations']=[{'id':'A','name':'연구실'},{'id':'B','name':'연구실'}]
+        ambiguous=interpret(request,self.model)
+        self.assertEqual(ambiguous['status'],'ENTITY_CONFIRMATION_REQUIRED')
+        self.assertEqual(ambiguous['organizations'],[])
+        request['messages'].append('B')
+        confirmed=interpret(request,self.model)
+        self.assertEqual((confirmed['intent'],confirmed['status']),('DEPT_LIST','ANALYSIS_READY'))
+        self.assertEqual(confirmed['organizations'],[{'dataset':request['dataset'],'id':'B'}])
+        self.assertLessEqual(confirmed['budget_used'],3)
+
+    def test_department_unsupported_conditions_and_unknown_target_do_not_execute(self):
+        for text in ['부서 하위 조직 목록 보여줘','부서 목록 FTE 보여줘',
+                     '영업 가상 팀1 회계재무 부서 목록','부서 목록 연봉 1000만원 이상',
+                     '2025-01-01부터 2025-12-31까지 부서 목록','목록 보여줘']:
+            with self.subTest(text=text):
+                self.assertNotEqual(interpret(self.request([text]),self.model)['status'],'ANALYSIS_READY')
+        self.assertNotEqual(interpret(self.request(['미등록부 목록 보여줘']),self.model)['status'],'ANALYSIS_READY')
+
+    def test_explicit_employee_list_connects_existing_employee_report(self):
+        result=interpret(self.request(['영업 가상 팀1 직원 명단']),self.model)
+        self.assertEqual(result['intent'],'EMP_LIST')
+        self.assertEqual(result['status'],'ANALYSIS_READY')
+        self.assertEqual(result['employee_query'],'')
+
+    def test_count_prompt_headcount_labels_are_executable(self):
+        for label in ['직접 소속 인원', '직접 주 소속 인원']:
+            with self.subTest(label=label):
+                result=interpret(self.request(['2025-12-31 기준 영업 가상 팀1 '+label+' 수']),self.model)
+                self.assertEqual(result['status'],'ANALYSIS_READY')
+                self.assertEqual(result['intent'],'EMP_COUNT')
+                self.assertEqual(result['measures'],['HEADCOUNT'])
+        result=interpret(self.request(['2025-12-31 기준 영업 가상 팀1 인원은?', '직접 소속 인원']),self.model)
+        self.assertEqual(result['status'],'ANALYSIS_READY')
+        self.assertEqual(result['measures'],['HEADCOUNT'])
+
+    def test_unsupported_fte_does_not_hide_new_employee_switch(self):
+        messages=['2025-12-31 기준 영업 가상 팀1 FTE', '직원 SYN-INVALID의 상세 정보']
+        result=interpret(self.request(messages),self.model)
+        self.assertEqual(result['status'],'ASK_SWITCH_CONFIRMATION')
+        self.assertFalse(result['gate_allowed'])
+        result=interpret(self.request(messages+['응']),self.model)
+        self.assertEqual(result['status'],'ANALYSIS_READY')
+        self.assertEqual(result['intent'],'EMP_REPORT')
+        self.assertEqual(result['employee_query'],'SYN-INVALID')
 
     def test_adapter_never_trains(self):
         from sklearn.pipeline import Pipeline

@@ -193,6 +193,10 @@ class Dialogue:
     def _independent(self, incoming):
         if incoming.parse_status in {"OUT_OF_SCOPE", "IN_DOMAIN_UNSUPPORTED"}:
             return True
+        lookup = {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS", "DEPT_LIST"}
+        draft = self.current.interpretation
+        if incoming.intent_candidate in lookup and (incoming.employee_query is not None and incoming.employee_query != draft.employee_query or draft.intent_candidate != incoming.intent_candidate):
+            return True
         old = {e.text for e in self.current.interpretation.organizations}
         new = {e.text for e in incoming.organizations}
         if new and new != old:
@@ -233,6 +237,9 @@ class Dialogue:
 
     def _merge(self, incoming):
         draft = self.current.interpretation
+        if incoming.intent_candidate in {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS", "DEPT_LIST"}:
+            for name in ("employee_query", "intent_candidate"):
+                self._set(name, getattr(incoming, name), incoming.evidence.get(name, {}))
         for name in ("operations", "organizations", "scope", "as_of", "period", "measures", "pay_basis", "filters"):
             self._set(name, getattr(incoming, name), incoming.evidence.get(name, {}))
         if incoming.as_of or incoming.period:
@@ -378,7 +385,7 @@ class Dialogue:
         if (self.current and not self.pending and self.current.status == "BLOCKED"
                 and any(e.selected is None for e in self.current.interpretation.organizations)
                 and incoming.organizations and all(e.selected is not None for e in incoming.organizations)
-                and not incoming.filters and not incoming.operations):
+                and not incoming.filters and (not incoming.operations or incoming.legacy_reason == "ORGANIZATION_LOOKUP")):
             # A bare, confirmed allowed organization is a recovery answer, not
             # a replacement query. Preserve the original operation/time/filter.
             self._confirm_organization(incoming.organizations[0].selected, turn_id)

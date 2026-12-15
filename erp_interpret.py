@@ -70,11 +70,18 @@ def interpret(request, model):
     # Restrict this adapter, not the underlying research NLU, to direct headcount.
     unsupported = bool(re.search(r"하위|FTE|환산|겸직|하위포함", (value.text if value else "") + " " + messages[-1], re.I))
     status = reply.status
-    if value and (unsupported or len(value.organizations) > 1 or value.filters or value.period
-                  or any(op != "COUNT" for op in value.operations)
-                  or any(measure != "HEADCOUNT" for measure in value.measures)):
+    department_list = bool(value and value.intent_candidate == "DEPT_LIST"
+                           and value.operations == ["LIST"] and bool(value.targets)
+                           and set(value.targets).issubset({"DEPARTMENT", "ORGANIZATION"}))
+    employee_report = bool(value and (value.intent_candidate in {"EMP_REPORT", "EMP_TREND", "DEPT_STATS"}
+                                      or value.intent_candidate == "EMP_LIST" and value.employee_query is not None))
+    if value and status != "ASK_SWITCH_CONFIRMATION" and (unsupported or len(value.organizations) > 1 or value.filters or (value.period and not employee_report)
+                  or (not department_list and not employee_report and any(op != "COUNT" for op in value.operations))
+                  or (bool(value.measures) if department_list else any(measure != "HEADCOUNT" for measure in value.measures))):
         status = "UNSUPPORTED"
-    return {
+    # organizations always contains selected IDs only. Empty DEPT_LIST selection means
+    # "all currently authorized" to Java, never a Python-provided authorization list.
+    result = {
         "apiVersion": 1, "requestId": request["requestId"], "dataset": dataset,
         "message": "직접 주 소속 HEADCOUNT만 지원합니다." if status == "UNSUPPORTED" else reply.message[:2000],
         "candidateVersion": request["candidateVersion"], "status": status,
@@ -87,6 +94,11 @@ def interpret(request, model):
         "budget_used": reply.clarification_budget_used, "max_clarifications": reply.max_clarifications,
         "gate_allowed": reply.execution_gate.allowed,
     }
+    if value and value.intent_candidate in {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS"}:
+        result["employee_query"] = value.employee_query or ""
+        if value.period:
+            result["query_period"] = list(value.period)
+    return result
 
 
 def main():

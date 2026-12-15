@@ -35,3 +35,10 @@ ERP실인증새경로부여전403·임시grant적용후응답·정확회수COMMI
 - erp_interpret.py --serve는기존신뢰저장모델1회load후READY JSON,이후줄단위기존request/response JSON처리. 기존단발main/stdout·선택stderr타이밍계약유지,각request의기존interpret가새Nlu/Dialogue를만들고처리후raw/request/result참조와조직정규식캐시정리. 사용자상태/권한캐시/학습없음. EOF정상종료/입력초과·잘못된프레임은일반오류JSON뒤종료,과거응답재사용없음.
 - 실제모델을사용한ERP관리자측로컬측정: 준비2199.545ms,5개준비후요청35.510/7.243/8.325/9.684/8.468ms,종료165.375ms. 같은process에서A/B조직·예산격리/A반복동일/gatefalse/소유잔존0 PASS. 연구선택serve3+기존어댑터5 PASS; 전체/holdout/재학습·데이터/모델변경없음. 실제ERP/권한/브라우저는미검증.
 - ERP FastAPI가준비15초/요청4초/대기열0·최대1회복구/종료를관리하며Java5·7초불변. 다음은별도승인된실통합검증. 기존연구STATUS변경/I01_checkpoint미추적보존,이번erp_interpret.py/tests/test_serve.py/기존STATUS·I01_connection만분리commit/push. 다른업무확장없음.
+
+## 2026-12-11 I02-17 EMP3 조직 목록 해석 계약 PASS
+
+- 기존저장모델/Dialogue/serve/stdout필드계약재사용. DEPT_LIST+LIST/조직대상만최소허용,Python organizations는선택된ID만(빈선택의권한범위전체조회판단은Java),as_of없을때임의날짜주입없음. 필터/기간/FTE/하위/복수대상·불명확조직은실행READY로승격하지않음. EMP_COUNT 기존COUNT/HEADCOUNT제한·gatefalse유지.
+- 실제'영업부 목록 보여줘'가EMP_LIST로분류되는실패를test_erp_interpret.py에고정후허용범위에따라nlu.py의'조직만지칭한LIST'대상결합4행추가. 질문별문구규칙/재학습아님. 동명은기존ID확인·예산을재사용하며명시적직원명단은EMP_LIST로유지.
+- 코드·테스트변경: erp_interpret.py/nlu.py/tests/test_erp_interpret.py,신규파일0. 선택실행어댑터10+모델7+공통계약88+serve3=108 PASS. Oracle/실권한/감사쓰기/서버/실브라우저·UI연결미검증. ERP별도Mock계약22 PASS. 기존데이터/모델/학습·평가자료변경없음.
+- 기존STATUS/I01_checkpoint및ERP사용자변경보존,로컬저장만하며stage/commit/push미수행. 다음단계는별도승인,현재는Python→Java계약까지종료.

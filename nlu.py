@@ -208,6 +208,7 @@ class Interpretation:
     period: tuple[str, str] | None = None
     measures: list[str] = field(default_factory=list)
     pay_basis: str | None = None
+    employee_query: str | None = None
     missing_required: list[str] = field(default_factory=list)
     ambiguities: list[str] = field(default_factory=list)
     conflicts: list[str] = field(default_factory=list)
@@ -246,7 +247,7 @@ OPERATION_RULES = {
     **{k: OPERATION_PATTERNS[k] for k in ("AVERAGE", "CORRELATION", "TREND", "COMPARISON")},
 }
 MEASURE_RULES = {
-    "HEADCOUNT": r"직원\s*수|실제\s*인원|사람\s*수|머릿수|명수|중복\s*없는|HEADCOUNT",
+    "HEADCOUNT": r"직원\s*수|실제\s*인원|직접\s*(?:주\s*)?소속\s*인원|사람\s*수|머릿수|명수|중복\s*없는|HEADCOUNT",
     "FTE": r"(?<![A-Za-z])FTE(?![A-Za-z])|환산\s*인원|근무\s*비율",
 }
 RELATIVE_DATES = {r"작년\s*말|지난해\s*말": -1, r"올해\s*말|금년\s*말": 0}
@@ -460,6 +461,54 @@ class Nlu:
                 value.hold_reasons = ["MODEL_ERROR", "TOOL_UNAVAILABLE"]
                 return value
         final, objects, operations, reason = second_stage(text, value.first_intent)
+        # A known/ambiguous organization without an employee/metric target is itself the LIST target.
+        if (value.organizations and value.operations == ["LIST"]
+                and objects.issubset({"DEPARTMENT"})):
+            final, objects, reason = "DEPT_LIST", objects | {"DEPARTMENT"}, "LIST_ORGANIZATION"
+        # Resolve explicit lookup syntax, never employee identity or authorization.
+        codes = list(dict.fromkeys(m.group(0).upper() for m in re.finditer(r"(?<![A-Za-z0-9_-])SYN-E\d+(?![A-Za-z0-9_-])", text, re.I)))
+        malformed = re.search(r"SYN-[A-Za-z0-9_-]+", text, re.I) if not codes else None
+        person_ref = bool(re.search(r"(?:이|그|해당)\s*직원", text))
+        org_ref = bool(re.search(r"(?:이|그|해당)\s*(?:부서|조직)", text))
+        report = re.search(r"(?:직원(?:들)?|인원)(?:\s+[^,]+?)?\s*(?:상세\s*)?(?:정보|종합\s*보고|보고서)", text)
+        roster = bool(re.search(r"직원(?:들)?\s*(?:명단|목록|리스트)", text))
+        evaluation = bool(re.search(r"평가|추세", text))
+        body = DATE_PATTERN.sub("", text)
+        for entity in value.organizations:
+            body = body.replace(entity.text, "")
+        bare_org = bool(value.organizations and not expected and not body.strip(" 의기준,?."))
+        explicit_count = bool(re.search(r"인원\s*수|직원\s*수|몇\s*명", text))
+        lookup = not value.measures and not explicit_count
+        if lookup and (value.organizations or org_ref) and re.search(r"평가.*(?:통계|집계|평균)", text):
+            final, objects, reason = "DEPT_STATS", {"DEPARTMENT"}, "ORGANIZATION_EVALUATION"
+            value.operations = ["LIST"]
+            value.employee_query = "@CURRENT" if org_ref else ""
+        elif lookup and (report or roster or codes or malformed or person_ref):
+            if codes:
+                query = codes[0]
+            elif malformed:
+                query = malformed.group(0)  # An unknown identifier must never become an empty query.
+            elif person_ref:
+                query = "@CURRENT"
+            else:
+                after = re.search(r"직원\s+([가-힣A-Za-z][가-힣A-Za-z0-9_-]*?)(?:의)?\s*(?:상세\s*)?(?:정보|평가|보고|추세)", body)
+                if after and after.group(1) in {"상세", "정보", "명단", "목록", "평가", "추세"}:
+                    after = None
+                marker = re.search(r"직원(?:들)?|인원", body)
+                query = after.group(1) if after else (body[:marker.start()].strip(" ,") if marker else "")
+                query = re.sub(r"^(?:(?:기준|부서(?:의)?|소속|의)\s*)+", "", query).strip()
+            if not query and not roster and not re.fullmatch(r"\s*(?:기준\s*)?(?:부서(?:의)?\s*)?(?:직원(?:들)?|인원)\s*(?:상세\s*)?(?:정보|종합\s*보고|보고서)(?:를|을)?(?:\s*(?:보여\s*줘|보여주세요|알려\s*줘|조회해줘))?[.?,\s]*", body):
+                query = body.strip() or "__UNRESOLVED_EMPLOYEE__"
+            if len(codes) > 1:
+                value.ambiguities.append("MULTIPLE_EMPLOYEES")
+            value.employee_query = query
+            final, objects, reason = ("EMP_TREND" if evaluation and re.search(r"추세", text) else "EMP_LIST" if roster else "EMP_REPORT"), {"EMPLOYEE"}, "EMPLOYEE_LOOKUP"
+            value.operations, value.measures = ["LIST"], []
+            value.scope_decision = "ERP_CANDIDATE"
+            has_domain = True
+        elif bare_org:
+            final, objects, reason = "DEPT_LIST", {"DEPARTMENT"}, "ORGANIZATION_LOOKUP"
+            value.operations = ["LIST"]
         value.intent_candidate, value.legacy_objects = final, sorted(objects)
         value.legacy_operations, value.legacy_reason = operations, reason
         if self.model is not None and has_domain and not expected and not value.operations:
@@ -472,7 +521,7 @@ class Nlu:
             value.targets = sorted(set(value.targets) | {"ORGANIZATION"})
         if value.targets or value.operations:
             value.module_candidates = ["EMP", "EMP3"]
-        for name in ("operations", "filters", "organizations", "scope", "as_of", "period", "measures", "pay_basis"):
+        for name in ("operations", "filters", "organizations", "scope", "as_of", "period", "measures", "pay_basis", "employee_query", "intent_candidate"):
             if getattr(value, name):
                 value.evidence[name] = {"origin": "EXPLICIT", "turn_id": turn_id, "text": text}
         if value.organizations and any(o.status != "EXACT" for o in value.organizations):
