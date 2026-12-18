@@ -15,7 +15,7 @@ from nlu import Nlu, Interpretation, Entity, ExecutionGate, refresh, resolve_org
 YES = {"새 질문으로 전환", "응", "네", "예", "맞아", "맞아요", "yes", "y"}
 NO = {"이전 질문 계속", "아니", "아니요", "아니야", "no", "n"}
 BOTH = {"둘 다", "둘다", "모두", "두 가지 모두"}
-LABELS = {"operations": "조회 동작", "as_of": "기준일", "measures": "계산 기준",
+LABELS = {"intent": "업무 의도", "operations": "조회 동작", "as_of": "기준일", "measures": "계산 기준",
           "organization": "조직 확인", "scope": "회사 또는 조직 범위",
           "pay_basis": "월급/연봉 구분", "period": "급여 분석 기간(시작~종료)",
           "filter_operator": "금액 비교 조건", "resolve_conflict": "조건 충돌 확인"}
@@ -140,6 +140,11 @@ class Dialogue:
         return self._reply(status, message)
 
     def _advance(self):
+        draft = self.current.interpretation
+        if (draft.intent_candidate is None and draft.operations == ["COUNT"]
+                and draft.evidence.get("operations", {}).get("origin") == "USER_CONFIRMED"):
+            # Explicitly selecting the existing headcount action is intent evidence.
+            draft.intent_candidate = "EMP_COUNT"
         value = refresh(self.current.interpretation)
         if value.parse_status == "TARGET_UNRESOLVED":
             self.pending = None
@@ -193,7 +198,7 @@ class Dialogue:
     def _independent(self, incoming):
         if incoming.parse_status in {"OUT_OF_SCOPE", "IN_DOMAIN_UNSUPPORTED"}:
             return True
-        lookup = {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS", "DEPT_LIST"}
+        lookup = {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS", "DEPT_PERFORMANCE", "DEPT_LIST"}
         draft = self.current.interpretation
         if incoming.intent_candidate in lookup and (incoming.employee_query is not None and incoming.employee_query != draft.employee_query or draft.intent_candidate != incoming.intent_candidate):
             return True
@@ -237,7 +242,14 @@ class Dialogue:
 
     def _merge(self, incoming):
         draft = self.current.interpretation
-        if incoming.intent_candidate in {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS", "DEPT_LIST"}:
+        if (incoming.intent_candidate == "EMP_COUNT" and incoming.operations == ["COUNT"]
+                and incoming.legacy_reason in {"EXPLICIT_EMPLOYEE_OPERATION", "COUNT_EMPLOYEE", "SCALE_EMPLOYEE"}
+                and draft.operations in ([], ["COUNT"])
+                and (not draft.operations or draft.intent_candidate is None)):
+            # A slot-only draft's model guess is not a confirmed operation.
+            draft.intent_candidate = "EMP_COUNT"
+            draft.evidence["intent_candidate"] = deepcopy(incoming.evidence.get("intent_candidate", {}))
+        if incoming.intent_candidate in {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS", "DEPT_PERFORMANCE", "DEPT_LIST"}:
             for name in ("employee_query", "intent_candidate"):
                 self._set(name, getattr(incoming, name), incoming.evidence.get(name, {}))
         for name in ("operations", "organizations", "scope", "as_of", "period", "measures", "pay_basis", "filters"):

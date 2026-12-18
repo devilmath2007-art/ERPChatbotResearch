@@ -10,6 +10,116 @@ from model_store import load_model
 
 
 class ErpAdapterTests(unittest.TestCase):
+    def test_department_performance_aliases_and_year(self):
+        for question in ['영업부 성과 분석해 줘', '영업 성과 보여줘', 'SALES 성과 분석', '2025년 영업부 성과 분석해 줘']:
+            request = self.request([question])
+            request['organizations'] = [{'id':'SALES','name':'영업 (가상)'}, {'id':'SALES_T1','name':'영업 가상 팀1'}]
+            value = interpret(request, self.model)
+            self.assertEqual(value['status'], 'ANALYSIS_READY', value)
+            self.assertEqual(value['intent'], 'DEPT_PERFORMANCE', value)
+            self.assertEqual(value['organizations'], [{'dataset':request['dataset'],'id':'SALES'}])
+            self.assertEqual(value['operations'], ['LIST'])
+            if question.startswith('2025년'):
+                self.assertEqual(value['query_period'], ['2025-01-01','2026-01-01'])
+
+    def test_department_alias_collision_never_selects_arbitrarily(self):
+        request = self.request(['영업부 성과 분석해 줘'])
+        request['organizations'] = [{'id':'SALES','name':'영업 (가상)'}, {'id':'OTHER','name':'영업부'}]
+        value = interpret(request, self.model)
+        self.assertNotEqual(value['status'], 'ANALYSIS_READY', value)
+
+    def test_screen_date_default_explicit_override_and_new_question(self):
+        for messages, expected in [
+            (["영업 가상 팀1의 직원 수를 알려줘"], "2024-10-28"),
+            (["2023-12-31 기준 영업 가상 팀1의 직원 수를 알려줘"], "2023-12-31"),
+            (["2023-12-31 기준 영업 가상 팀1의 직원 수를 알려줘", "회계재무 직원 수 알려줘"], "2024-10-28")]:
+            request=self.request(messages);request["defaultAsOf"]="2024-10-28"
+            value=interpret(request,self.model)
+            self.assertEqual(value["status"],"ANALYSIS_READY",value)
+            self.assertEqual(value["intent"],"EMP_COUNT",value)
+            self.assertEqual(value["as_of"],expected,value)
+            self.assertNotIn("as_of",value["missing_required"])
+        self.assertEqual(value["organizations"][0]["id"],"FIN")
+
+    def test_date_only_completes_pending_but_does_not_reexecute_completed_query(self):
+        value=interpret(self.request(["영업 가상 팀1의 직원 수를 알려줘","2024-12-01"]),self.model)
+        self.assertEqual(value["status"],"ANALYSIS_READY",value)
+        self.assertEqual(value["intent"],"EMP_COUNT");self.assertEqual(value["as_of"],"2024-12-01")
+        for messages in [["2024-12-01"],["2025-12-31 기준 영업 가상 팀1 직원 수 알려줘","2024-12-01"]]:
+            value=interpret(self.request(messages),self.model)
+            self.assertEqual(value["status"],"TARGET_UNRESOLVED",value)
+            self.assertIsNone(value["intent"]);self.assertIn("날짜만으로",value["message"])
+
+        value=interpret(self.request(["2025-12-31 기준 영업 가상 팀1 직원 수 알려줘", "2024-12-01", "2025-12-31 기준 회계재무 직원 수 알려줘"]),self.model)
+        self.assertEqual(value["status"],"ANALYSIS_READY",value)
+        self.assertEqual(value["organizations"][0]["id"],"FIN")
+
+    def test_screen_default_never_hides_invalid_date_or_period(self):
+        request=self.request(["2024-99-99 기준 영업 가상 팀1 직원 수 알려줘"]);request["defaultAsOf"]="2024-10-28"
+        self.assertNotEqual(interpret(request,self.model)["status"],"ANALYSIS_READY")
+        request=self.request(["2025년 영업 가상 팀1 직원 수 알려줘"]);request["defaultAsOf"]="2024-10-28"
+        self.assertNotEqual(interpret(request,self.model)["status"],"ANALYSIS_READY")
+
+    def synonym_request(self, messages):
+        request=self.request(messages)
+        request['organizations']=[{'id':'LOGISTICS','name':'물류구매 (가상)'}, {'id':'SALES','name':'영업 (가상)'}]
+        return request
+
+    def test_performance_synonyms_and_explicit_operation_precedence(self):
+        from datetime import date
+        from nlu import Nlu, Organization
+        nlu=Nlu(business_date=date(2026,12,17),model=self.model,
+                allowed_orgs=[Organization('LOGISTICS','물류구매 (가상)'),Organization('SALES','영업 (가상)')])
+        for question, expected in [
+            ('물류구매부 성과 분석해 줘','DEPT_PERFORMANCE'),('물류구매부 실적 분석해 줘','DEPT_PERFORMANCE'),
+            ('영업부 성과','DEPT_PERFORMANCE'),('영업부 실적','DEPT_PERFORMANCE'),
+            ('물류구매부 목록 보여줘','DEPT_LIST'),('물류구매부 직원 수 알려줘','EMP_COUNT'),
+            ('물류구매부 실적 추세 보여줘','TREND'),('물류구매부 성과 추세 보여줘','TREND')]:
+            with self.subTest(question=question):
+                parsed=nlu.analyze(question)
+                self.assertEqual(parsed.intent_candidate,expected)
+                value=interpret(self.synonym_request([question]),self.model)
+                self.assertEqual(value['intent'],expected)
+                if expected=='DEPT_PERFORMANCE':
+                    self.assertEqual(value['status'],'ANALYSIS_READY');self.assertEqual(value['operations'],['LIST'])
+                    self.assertEqual(value['organizations'][0]['id'],'SALES' if question.startswith('영업') else 'LOGISTICS')
+                if expected=='TREND':
+                    self.assertEqual(value['status'],'UNSUPPORTED');self.assertEqual(value['operations'],['TREND'])
+                self.assertFalse(value['gate_allowed'])
+
+    def test_performance_synonyms_override_different_classifier_proposals(self):
+        from datetime import date
+        from unittest.mock import Mock
+        from nlu import Nlu, Organization
+        for label in ['EMP_LIST','TREND','PERFORMANCE']:
+            model=Mock();model.predict.return_value=[label]
+            nlu=Nlu(business_date=date(2026,12,17),model=model,allowed_orgs=[Organization('SALES','영업 (가상)')])
+            for term in ['성과','실적']:
+                parsed=nlu.analyze('영업부 '+term)
+                self.assertEqual(parsed.first_intent,label)
+                self.assertEqual(parsed.intent_candidate,'DEPT_PERFORMANCE')
+            model.fit.assert_not_called()
+
+    def test_performance_synonyms_preserve_periods_and_scope_safety(self):
+        for term in ['성과','실적']:
+            for prefix, period in [('2025년 ',['2025-01-01','2026-01-01']),
+                                   ('2025-01-01~2025-04-01 ',['2025-01-01','2025-04-01'])]:
+                value=interpret(self.synonym_request([prefix+'물류구매부 '+term+' 분석해 줘']),self.model)
+                self.assertEqual(value['intent'],'DEPT_PERFORMANCE');self.assertEqual(value['query_period'],period)
+            request=self.synonym_request(['물류구매부 '+term]);request['organizations'].append({'id':'OTHER','name':'물류구매부'})
+            self.assertNotEqual(interpret(request,self.model)['status'],'ANALYSIS_READY')
+            request=self.synonym_request(['물류구매부 '+term]);request['organizations']=[{'id':'SALES','name':'영업 (가상)'}]
+            self.assertNotEqual(interpret(request,self.model)['status'],'ANALYSIS_READY')
+
+    def test_performance_synonyms_do_not_replace_other_business_requests(self):
+        for term in ['성과','실적']:
+            for suffix in ['목록 보여줘','직원 명단 보여줘','직원 수 알려줘',
+                           '직원 SYN-E00001 상세 정보','비교해 줘','상관 분석해 줘',
+                           '추세와 비교 보여줘','분석하고 직원 명단도 보여줘']:
+                value=interpret(self.synonym_request(['물류구매부 '+term+' '+suffix]),self.model)
+                self.assertNotEqual(value['intent'],'DEPT_PERFORMANCE',(term,suffix,value))
+                self.assertFalse(value['gate_allowed'])
+
     @classmethod
     def setUpClass(cls):
         cls.model = load_model()
@@ -141,6 +251,45 @@ class ErpAdapterTests(unittest.TestCase):
                 self.assertEqual(entities[0].status, status)
                 if status != 'EXACT':
                     self.assertIsNone(entities[0].selected)
+
+    def test_fragmented_explicit_headcount_sets_and_preserves_count_intent(self):
+        from dialogue import Dialogue
+        from nlu import Nlu, Organization
+        from datetime import date
+        messages = ['영업 (가상) (SALES)', '직접 소속 인원', '2025-12-31']
+        for model in (None, self.model):
+            with self.subTest(classifier=model is not None):
+                dialogue = Dialogue(Nlu(business_date=date(2026, 12, 16), model=model,
+                                       allowed_orgs=[Organization('SALES', '영업 (가상)')]))
+                dialogue.reply(messages[0], turn_id='0')
+                second = dialogue.reply(messages[1], turn_id='1')
+                self.assertEqual(second.interpretation.intent_candidate, 'EMP_COUNT')
+                final = dialogue.reply(messages[2], turn_id='2')
+                self.assertEqual(final.status, 'ANALYSIS_READY')
+                self.assertEqual(final.interpretation.intent_candidate, 'EMP_COUNT')
+                request = self.request(messages)
+                request['organizations'] = [{'id': 'SALES', 'name': '영업 (가상)'}]
+                result = interpret(request, model)
+                self.assertEqual((result['status'], result['intent'], result['operations'], result['measures'], result['as_of']),
+                                 ('ANALYSIS_READY', 'EMP_COUNT', ['COUNT'], ['HEADCOUNT'], '2025-12-31'))
+                self.assertEqual(result['organizations'], [{'dataset': request['dataset'], 'id': 'SALES'}])
+                self.assertEqual(result['missing_required'], [])
+                self.assertFalse(result['gate_allowed'])
+
+    def test_complete_slots_without_intent_are_not_ready_or_defaulted(self):
+        from nlu import Interpretation, refresh
+        value = Interpretation('조건만 있는 초안', operations=['LIST'])
+        refresh(value)
+        self.assertNotEqual(value.parse_status, 'ANALYSIS_READY')
+        self.assertIn('intent', value.missing_required)
+        self.assertIsNone(value.intent_candidate)
+        for model in (None, self.model):
+            request = self.request(['영업 (가상) (SALES)', '2025-12-31'])
+            request['organizations'] = [{'id': 'SALES', 'name': '영업 (가상)'}]
+            result = interpret(request, model)
+            self.assertNotEqual(result['status'], 'ANALYSIS_READY')
+            self.assertNotIn('COUNT', result['operations'])
+            self.assertNotEqual(result['intent'], 'EMP_COUNT')
 
     def test_actual_question_and_headcount_confirmation(self):
         messages = ['2025년 12월 31일 영업 가상 팀1의 재직 인원수는?']

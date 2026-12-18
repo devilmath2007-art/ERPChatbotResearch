@@ -1,5 +1,29 @@
 # ERPChatbotResearch — 현재 상태
 
+## 2026-12-17 ERP 화면 기준일 계약 보완 — 미배포
+
+- 명시적 필요 확인: Java가 화면 asOf를 전달하지 않아 COUNT 날짜 확인이 반복됐다. 선택적 defaultAsOf를 어댑터/NLU에 추가하고 기존 요청·businessDate·ExecutionGate·Dialogue 병합은 보존했다. 명시 날짜·기간·오류를 덮지 않으며, 완료 후 단독 날짜는 재조회하지 않는다.
+- 기존 어댑터28+연구 계약88=116 PASS/FAIL0/SKIP0. 변경 nlu.py/erp_interpret.py/tests/test_erp_interpret.py/본 STATUS. 기존 미커밋·백업·CRLF 보존. 학습·모델 변경/실행 worker 재시작/Oracle/commit·push 없음.
+- 운영8000/8001은 아직 이전 프로세스다. ERP 체크포인트 stage-chatbot-date-layout-2026-12-17에 배포 순서·미검증을 기록했다. 승인 전 후속 적용 없음.
+
+## 2026-12-16 실제 ERP 검증 결과 — 평가 권한 부족
+
+- 브라우저devil2026의해당기간capabilities는HR_PROFILE_READ만으로APPRAISAL_READ가없다.영업부성과질문은Python200후기존평가권한검사에서차단/대화무효화,실제성과수치미완료.나머지3표현의PythonHTTP해석PASS는유효하나실ERP성과조회PASS는아니다.권한부여·우회없음.
+- 기존COUNT는영업부별칭으로2025-12-31 직접소속1명실조회PASS.ERP확대화면1536px실측PASS.다음은해당조직·기간의APPRAISAL_READ가이미있는승인계정으로브라우저검증.신규권한변경은이번에하지않고종료한다.
+
+## 2026-12-16 자연어 부서 성과 연결 — Python 자동/HTTP PASS
+
+- 승인범위에서nlu.py에허용조직후보내(가상)/부접미사/ID별칭과충돌확인,DEPT_PERFORMANCE의도·명시년도period추가.dialogue.py/erp_interpret.py의기존조회계약에최소확장,COUNT기존의도유지.모델재학습/동결자료변경없음.
+- Python113 PASS/FAIL0,신규회귀2개(4질문/기간/충돌).8000정상재기동후실제HTTP4개모두ANALYSIS_READY/DEPT_PERFORMANCE/SALES,2025년기간일치.Oracle업무·권한변경없음.
+- ERP연결Java78/React23 PASS,8088분리WAR적용·login200,사용자로그인후실제성과수치브라우저검증대기.완료로표시하지않음.기존미커밋/미추적보존,commit/push없음.상세C:/ERPModuleV2/docs/ERPModuleV2/stage-department-performance-2026-12-16/CHECKPOINT.md.
+
+## 2026-12-16 intent 누락 수정 1단계 — 소스·회귀 완료
+
+- 지정3대화는 모델 없음 null/저장 모델 TREND 의도가 잘못 READY로 이어졌다. nlu.py의 명시 직원 COUNT/LIST 슬롯과 legacy 의도 판정을 정렬하고, dialogue.py에서 명시 COUNT/기존 사용자 확인 버튼의 의도를 보존했다. 근거 없는 COUNT 기본값 없음. 슬롯 완성 후 intent 없으면 확인 보류, 기존 예산/전환/조직·기간·필터 유지.
+- 변경: nlu.py/dialogue.py/tests/test_erp_interpret.py(회귀2개), 본 STATUS. erp_interpret.py/legacy 원문/모델/학습자료 미변경. Python111 PASS/FAIL0/ERROR0/SKIP0, 마지막 무명시 COUNT 방지 추가 후 해당1개만 재검증. 기존 FTE·버튼·전환 회귀 기대를 완화하지 않았다.
+- ERP 측 승인 범위에서 null READY502 거부와 회귀2개, Java63 PASS. 실제 Oracle/서버/브라우저/배포·부분 검색·연속 조건 구현 없음. 서버 전체 통합 NOT TESTED이며 기존8000 실행 계약 차이도 이번에 적용하지 않았다.
+- 상세 근거: C:/ERPModuleV2/docs/ERPModuleV2/stage-intent-null-2026-12-16/CHECKPOINT.md. HEAD0088b70/기존 미추적 백업 보존, stage/commit/push 없음. 보고 후 종료하며 다음 작업은 사용자 승인 범위 확인부터 시작한다.
+
 ## 2026-12-14 ERP 자연어 조회 3단계 실제 검증 보완
 
 - 승인된8089 실브라우저 검증 중 COUNT 안내 '직접 소속 인원'/'직접 주 소속 인원' 미인식 확인→nlu.py HEADCOUNT 규칙1줄 추가. FTE 미지원 초안이 새 직원 질문의 ASK_SWITCH_CONFIRMATION을 어댑터에서 가리는 원인 확인→erp_interpret.py 해당 전환 확인만 덮어쓰기 제외. 기존 gate false/실행 allowlist/FTE 미지원·예산·모델 유지. tests/test_erp_interpret.py 회귀2개 추가.

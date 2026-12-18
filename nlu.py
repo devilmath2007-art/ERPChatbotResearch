@@ -316,13 +316,23 @@ def extract_dates(text, business_date):
     return list(dict.fromkeys(values)), invalid
 
 
+def org_key(name):
+    name = re.sub(r"\s*\(가상\)\s*", "", name).strip().casefold()
+    return name[:-1] if name.endswith("부") and not name.endswith("본부") else name
+
+
 def resolve_org(name, allowed_orgs):
     """02_16_3 exact/duplicate/fuzzy resolution; local candidates, never grants."""
     exact = tuple(o for o in allowed_orgs if o.name == name)
+    aliases = tuple(o for o in allowed_orgs if org_key(name) == org_key(o.name) or name.casefold() == o.id.casefold())
+    if len(aliases) > 1:
+        return Entity(name, "AMBIGUOUS", aliases)
     if len(exact) == 1:
         return Entity(name, "EXACT", exact, exact[0], "LOCAL_EXACT")
     if len(exact) > 1:
         return Entity(name, "AMBIGUOUS", exact)
+    if aliases:
+        return Entity(name, "EXACT" if len(aliases) == 1 else "AMBIGUOUS", aliases, aliases[0] if len(aliases) == 1 else None)
     similar_names = get_close_matches(name, list(dict.fromkeys(o.name for o in allowed_orgs)), n=3, cutoff=0.55)
     candidates = tuple(o for o in allowed_orgs if o.name in similar_names)
     return Entity(name, "CONFIRM_REQUIRED" if candidates else "NOT_FOUND", candidates)
@@ -336,6 +346,12 @@ def extract_org(text, allowed_orgs):
     for org in allowed_orgs:
         for match in re.finditer(re.escape(org.name) + boundary, text):
             exact_mentions.append((org.name, *match.span()))
+    for org in allowed_orgs:
+        core = re.sub(r"\s*\(가상\)\s*", "", org.name).strip()
+        for alias in {org.id, core, core + "부" if re.fullmatch(r"[가-힣]+", core) and not core.endswith(("부", "팀", "실")) else core}:
+            for match in re.finditer(r"(?<![A-Za-z0-9_가-힣])" + re.escape(alias) + boundary, text, re.I):
+                if not any(left <= match.start() and match.end() <= right for _, left, right in exact_mentions):
+                    exact_mentions.append((match[0], *match.span()))
     mentions.extend(exact_mentions)
     for match in re.finditer(r"[가-힣]+", text):
         token = match[0]
@@ -376,6 +392,9 @@ def required_slots(value):
             missing.append("period")
     if value.ambiguities or value.conflicts:
         missing.append("resolve_conflict")
+    # Complete slots alone do not identify the requested business operation.
+    if not missing and not value.intent_candidate:
+        missing.append("intent")
     return list(dict.fromkeys(missing))
 
 
@@ -395,7 +414,7 @@ def refresh(value):
 
 
 class Nlu:
-    def __init__(self, *, business_date: date, allowed_orgs=(), model: Classifier | None = None, candidate_version="unverified"):
+    def __init__(self, *, business_date: date, allowed_orgs=(), model: Classifier | None = None, candidate_version="unverified", default_as_of: date | None = None):
         if type(business_date) is not date:
             raise TypeError("business_date must be an explicit date")
         organizations = tuple(o if isinstance(o, Organization) else Organization(**o) for o in allowed_orgs)
@@ -403,6 +422,9 @@ class Nlu:
             raise ValueError("Organization identity required")
         if len({(o.dataset, o.id) for o in organizations}) != len(organizations):
             raise ValueError("Duplicate dataset/organization ID")
+        if default_as_of is not None and type(default_as_of) is not date:
+            raise TypeError("default_as_of must be a date")
+        self.default_as_of = default_as_of
         self.allowed_orgs = tuple(sorted(organizations, key=lambda o: (o.dataset, o.id, o.name)))
         self.business_date, self.model, self.candidate_version = business_date, model, candidate_version
 
@@ -461,6 +483,13 @@ class Nlu:
                 value.hold_reasons = ["MODEL_ERROR", "TOOL_UNAVAILABLE"]
                 return value
         final, objects, operations, reason = second_stage(text, value.first_intent)
+        # Align explicit employee slot operations with the frozen legacy parser.
+        # No operation is invented, and analysis/average precedence is retained.
+        if (reason in {"NO_EVIDENCE", "UNRESOLVED_COUNT"}
+                and "EMPLOYEE" in objects and len(value.operations) == 1
+                and value.operations[0] in {"COUNT", "LIST"}):
+            final = {"COUNT": "EMP_COUNT", "LIST": "EMP_LIST"}[value.operations[0]]
+            reason = "EXPLICIT_EMPLOYEE_OPERATION"
         # A known/ambiguous organization without an employee/metric target is itself the LIST target.
         if (value.organizations and value.operations == ["LIST"]
                 and objects.issubset({"DEPARTMENT"})):
@@ -479,7 +508,21 @@ class Nlu:
         bare_org = bool(value.organizations and not expected and not body.strip(" 의기준,?."))
         explicit_count = bool(re.search(r"인원\s*수|직원\s*수|몇\s*명", text))
         lookup = not value.measures and not explicit_count
-        if lookup and (value.organizations or org_ref) and re.search(r"평가.*(?:통계|집계|평균)", text):
+        # Only a department performance report: explicit operations/person targets
+        # keep their existing precedence regardless of the classifier's proposal.
+        if (lookup and not value.operations
+                and not (codes or malformed or person_ref or report or roster)
+                and objects.issubset({"DEPARTMENT", "PERFORMANCE"})
+                and (value.organizations or org_ref) and re.search(r"성과|실적", text)):
+            final, objects, reason = "DEPT_PERFORMANCE", {"DEPARTMENT"}, "ORGANIZATION_PERFORMANCE"
+            value.operations, value.measures = ["LIST"], []
+            value.employee_query = "@CURRENT" if org_ref else ""
+            years = re.findall(r"(?<!\d)(\d{4})년(?!\s*\d+월)", text)
+            if len(set(years)) == 1 and not value.period:
+                year = int(years[0])
+                if 1 <= year < 9999:
+                    value.period = (f"{year:04d}-01-01", f"{year+1:04d}-01-01")
+        elif lookup and (value.organizations or org_ref) and re.search(r"평가.*(?:통계|집계|평균)", text):
             final, objects, reason = "DEPT_STATS", {"DEPARTMENT"}, "ORGANIZATION_EVALUATION"
             value.operations = ["LIST"]
             value.employee_query = "@CURRENT" if org_ref else ""
@@ -526,6 +569,13 @@ class Nlu:
                 value.evidence[name] = {"origin": "EXPLICIT", "turn_id": turn_id, "text": text}
         if value.organizations and any(o.status != "EXACT" for o in value.organizations):
             value.evidence['organizations']['origin'] = "CANDIDATE"
+        # Screen context is a default only, never an explicit/relative date override.
+        if (self.default_as_of is not None and value.intent_candidate == "EMP_COUNT"
+                and value.operations == ["COUNT"] and value.as_of is None
+                and value.period is None and not value.ambiguities and not expected
+                and not re.search(r"\d{4}\s*년|올해|금년|작년|지난해|기간", text)):
+            value.as_of = self.default_as_of.isoformat()
+            value.evidence["as_of"] = {"origin": "SCREEN_DEFAULT", "turn_id": turn_id}
         refresh(value)
         if not has_domain and not expected:
             value.parse_status = "TARGET_UNRESOLVED"

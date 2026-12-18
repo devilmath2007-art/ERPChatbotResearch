@@ -46,7 +46,7 @@ if _TIMING:
 
 
 def interpret(request, model):
-    if set(request) != {"requestId", "dataset", "businessDate", "candidateVersion", "organizations", "messages"}:
+    if set(request) - {"defaultAsOf"} != {"requestId", "dataset", "businessDate", "candidateVersion", "organizations", "messages"}:
         raise ValueError("Invalid contract")
     dataset = request["dataset"]
     if not isinstance(dataset, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,64}", dataset):
@@ -60,12 +60,21 @@ def interpret(request, model):
            or not o["id"] or not 1 <= len(o["name"]) <= 200 for o in orgs):
         raise ValueError("Invalid organization snapshot")
     dialogue = Dialogue(Nlu(business_date=date.fromisoformat(request["businessDate"]),
+                           default_as_of=date.fromisoformat(request["defaultAsOf"]) if request.get("defaultAsOf") is not None else None,
                            allowed_orgs=[Organization(o["id"], o["name"], dataset) for o in orgs],
                            candidate_version=request["candidateVersion"], model=model))
     for i, message in enumerate(messages):
         if not isinstance(message, str) or not 1 <= len(message.strip()) <= 1000:
             raise ValueError("Invalid message")
-        reply = dialogue.reply(message, turn_id=f"java-{i}")
+        date_only_without_pending = bool(re.fullmatch(r"\s*\d{4}-\d{2}-\d{2}\s*", message)) and not (
+            dialogue.pending and "as_of" in dialogue.pending.fields)
+        if date_only_without_pending:
+            # Do not create a new pending task from an otherwise standalone date.
+            reply = dialogue._reply("TARGET_UNRESOLVED",
+                                    "날짜만으로 새 조회를 실행하지 않습니다. 조회할 조직과 질문을 함께 입력해 주세요.",
+                                    include_current=False)
+        else:
+            reply = dialogue.reply(message, turn_id=f"java-{i}")
     value = reply.interpretation
     # Restrict this adapter, not the underlying research NLU, to direct headcount.
     unsupported = bool(re.search(r"하위|FTE|환산|겸직|하위포함", (value.text if value else "") + " " + messages[-1], re.I))
@@ -73,7 +82,7 @@ def interpret(request, model):
     department_list = bool(value and value.intent_candidate == "DEPT_LIST"
                            and value.operations == ["LIST"] and bool(value.targets)
                            and set(value.targets).issubset({"DEPARTMENT", "ORGANIZATION"}))
-    employee_report = bool(value and (value.intent_candidate in {"EMP_REPORT", "EMP_TREND", "DEPT_STATS"}
+    employee_report = bool(value and (value.intent_candidate in {"EMP_REPORT", "EMP_TREND", "DEPT_STATS", "DEPT_PERFORMANCE"}
                                       or value.intent_candidate == "EMP_LIST" and value.employee_query is not None))
     if value and status != "ASK_SWITCH_CONFIRMATION" and (unsupported or len(value.organizations) > 1 or value.filters or (value.period and not employee_report)
                   or (not department_list and not employee_report and any(op != "COUNT" for op in value.operations))
@@ -94,7 +103,7 @@ def interpret(request, model):
         "budget_used": reply.clarification_budget_used, "max_clarifications": reply.max_clarifications,
         "gate_allowed": reply.execution_gate.allowed,
     }
-    if value and value.intent_candidate in {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS"}:
+    if value and value.intent_candidate in {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS", "DEPT_PERFORMANCE"}:
         result["employee_query"] = value.employee_query or ""
         if value.period:
             result["query_period"] = list(value.period)
