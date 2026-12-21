@@ -449,7 +449,7 @@ class Nlu:
         # Only the explicitly supported wording is executable; all other
         # ranking/analysis requests remain blocked below.
         rank = re.fullmatch(
-            r"\\s*(?:(\\d{4}-\\d{2}-\\d{2})\\s*기준\\s*)?직원\\s*수가\\s*가장\\s*(많은|적은)\\s*부서는\\s*어디(?:야|인가요|입니까)?[?.!\\s]*", text)
+            r"\s*(?:(\d{4}-\d{2}-\d{2})\s*기준\s*)?직원\s*수가\s*가장\s*(많은|적은)\s*부서는\s*어디(?:야|인가요|입니까)?[?.!\s]*", text)
         if rank:
             value.scope_decision = "ERP_CANDIDATE"
             value.intent_candidate = "DEPT_HEADCOUNT_RANK"
