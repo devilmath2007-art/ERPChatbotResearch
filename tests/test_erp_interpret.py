@@ -10,6 +10,26 @@ from model_store import load_model
 
 
 class ErpAdapterTests(unittest.TestCase):
+    def test_unsupported_analytics_do_not_fall_back_to_headcount(self):
+        from datetime import date
+        from nlu import Nlu
+        nlu = Nlu(business_date=date(2026, 12, 21))
+        questions = [
+            "2025년 실적이 가장 높은 부서는 어디야?",
+            "2025년 부서별 실적을 비교해줘.",
+            "2025년 경영기획 부서의 직원별 성과를 비교해줘.",
+            "2025년 경영기획 부서에서 기여도가 가장 높은 직원은 누구야?",
+            "평균 연봉이 가장 낮은 부서 3개를 알려줘.",
+            "경영기획과 영업의 평균 연봉 차이는 얼마야?",
+            "평균 연봉이 6천만 원 이상인 부서를 알려줘.",
+            "직원 수가 가장 많은 부서는 어디야?",
+        ]
+        for question in questions:
+            with self.subTest(question=question):
+                value = nlu.analyze(question)
+                self.assertEqual(value.parse_status, "IN_DOMAIN_UNSUPPORTED")
+                self.assertIn("ANALYTICS_OPERATION_UNAVAILABLE", value.hold_reasons)
+
     def test_department_performance_aliases_and_year(self):
         for question in ['영업부 성과 분석해 줘', '영업 성과 보여줘', 'SALES 성과 분석', '2025년 영업부 성과 분석해 줘']:
             request = self.request([question])
