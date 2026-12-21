@@ -95,7 +95,8 @@ def interpret(request, model):
     # "all currently authorized" to Java, never a Python-provided authorization list.
     result = {
         "apiVersion": 1, "requestId": request["requestId"], "dataset": dataset,
-        "message": "직접 주 소속 HEADCOUNT만 지원합니다." if status == "UNSUPPORTED" else reply.message[:2000],
+        "message": ("요청하신 분석 연산은 현재 챗봇 조회 기능에 연결되지 않았습니다. 기존 부서별 조회를 이용해 주세요."
+                    if status == "UNSUPPORTED" else reply.message[:2000]),
         "candidateVersion": request["candidateVersion"], "status": status,
         "intent": value.intent_candidate if value else None,
         "operations": value.operations if value else [], "as_of": value.as_of if value else None,
