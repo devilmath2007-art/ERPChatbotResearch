@@ -445,6 +445,19 @@ class Nlu:
             value.scope_decision, value.parse_status = "IN_DOMAIN_UNSUPPORTED", "IN_DOMAIN_UNSUPPORTED"
             value.hold_reasons = ["TOOL_UNAVAILABLE"]
             return value
+        # Narrow, deterministic direct-department headcount ranking contract.
+        # Only the explicitly supported wording is executable; all other
+        # ranking/analysis requests remain blocked below.
+        rank = re.fullmatch(
+            r"\\s*(?:(\\d{4}-\\d{2}-\\d{2})\\s*기준\\s*)?직원\\s*수가\\s*가장\\s*(많은|적은)\\s*부서는\\s*어디(?:야|인가요|입니까)?[?.!\\s]*", text)
+        if rank:
+            value.scope_decision = "ERP_CANDIDATE"
+            value.intent_candidate = "DEPT_HEADCOUNT_RANK"
+            value.operations = ["MAX" if rank.group(2) == "많은" else "MIN"]
+            value.measures = ["HEADCOUNT"]
+            value.as_of = rank.group(1) or (self.default_as_of.isoformat() if self.default_as_of else None)
+            value.targets = ["DEPARTMENT", "EMPLOYEE"]
+            return refresh(value)
         # Unsupported aggregate/ranking requests must not fall through to an
         # unrelated employee-count or roster intent. Existing exact salary
         # comparison and department-performance lookups remain unchanged.
