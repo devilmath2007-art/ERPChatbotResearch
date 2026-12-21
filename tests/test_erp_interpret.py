@@ -10,6 +10,23 @@ from model_store import load_model
 
 
 class ErpAdapterTests(unittest.TestCase):
+    def test_department_headcount_rank_max_min_contract(self):
+        for question, operation in [
+            ("직원 수가 가장 많은 부서는 어디야?", "MAX"),
+            ("직원 수가 가장 적은 부서는 어디야?", "MIN"),
+            ("2025-12-31 기준 직원 수가 가장 많은 부서는 어디야?", "MAX"),
+        ]:
+            with self.subTest(question=question):
+                request = self.request([question]); request["defaultAsOf"] = "2025-12-31"
+                value = interpret(request, self.model)
+                self.assertEqual(value["status"], "ANALYSIS_READY", value)
+                self.assertEqual(value["intent"], "DEPT_HEADCOUNT_RANK")
+                self.assertEqual(value["operations"], [operation])
+                self.assertEqual(value["measures"], ["HEADCOUNT"])
+                self.assertEqual(value["as_of"], "2025-12-31")
+                self.assertEqual(value["organizations"], [])
+                self.assertFalse(value["gate_allowed"])
+
     def test_unsupported_analytics_do_not_fall_back_to_headcount(self):
         from datetime import date
         from nlu import Nlu
@@ -22,7 +39,7 @@ class ErpAdapterTests(unittest.TestCase):
             "평균 연봉이 가장 낮은 부서 3개를 알려줘.",
             "경영기획과 영업의 평균 연봉 차이는 얼마야?",
             "평균 연봉이 6천만 원 이상인 부서를 알려줘.",
-            "직원 수가 가장 많은 부서는 어디야?",
+
         ]
         for question in questions:
             with self.subTest(question=question):
@@ -35,7 +52,7 @@ class ErpAdapterTests(unittest.TestCase):
             "2025년 실적이 가장 높은 부서는 어디야?",
             "평균 연봉이 가장 낮은 부서 3개를 알려줘.",
             "평균 연봉이 6천만 원 이상인 부서를 알려줘.",
-            "직원 수가 가장 많은 부서는 어디야?",
+
         ]:
             with self.subTest(question=question):
                 result = interpret(self.request([question]), self.model)
