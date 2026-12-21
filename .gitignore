@@ -52,3 +52,6 @@ Thumbs.db
 
 # Approved M01 locally generated pipeline only
 !models/intent-v1.joblib
+*.bak-*
+*.backup-*
+*.i02backup

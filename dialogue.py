@@ -198,7 +198,7 @@ class Dialogue:
     def _independent(self, incoming):
         if incoming.parse_status in {"OUT_OF_SCOPE", "IN_DOMAIN_UNSUPPORTED"}:
             return True
-        lookup = {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS", "DEPT_PERFORMANCE", "DEPT_LIST"}
+        lookup = {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS", "DEPT_PERFORMANCE", "DEPT_LIST", "DEPT_HEADCOUNT", "DEPT_SALARY_AVG"}
         draft = self.current.interpretation
         if incoming.intent_candidate in lookup and (incoming.employee_query is not None and incoming.employee_query != draft.employee_query or draft.intent_candidate != incoming.intent_candidate):
             return True
@@ -249,7 +249,7 @@ class Dialogue:
             # A slot-only draft's model guess is not a confirmed operation.
             draft.intent_candidate = "EMP_COUNT"
             draft.evidence["intent_candidate"] = deepcopy(incoming.evidence.get("intent_candidate", {}))
-        if incoming.intent_candidate in {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS", "DEPT_PERFORMANCE", "DEPT_LIST"}:
+        if incoming.intent_candidate in {"EMP_REPORT", "EMP_LIST", "EMP_TREND", "DEPT_STATS", "DEPT_PERFORMANCE", "DEPT_LIST", "DEPT_HEADCOUNT", "DEPT_SALARY_AVG"}:
             for name in ("employee_query", "intent_candidate"):
                 self._set(name, getattr(incoming, name), incoming.evidence.get(name, {}))
         for name in ("operations", "organizations", "scope", "as_of", "period", "measures", "pay_basis", "filters"):

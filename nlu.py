@@ -376,12 +376,14 @@ def required_slots(value):
         missing.append("organization")
     if not value.operations:
         missing.append("operations")
+    if value.intent_candidate == "DEPT_SALARY_AVG" and value.as_of is None:
+        missing.append("as_of")
     if "COUNT" in value.operations:
-        if not value.scope and not value.organizations:
+        if not value.scope and not value.organizations and value.intent_candidate != "DEPT_HEADCOUNT":
             missing.append("scope")
         if value.as_of is None:
             missing.append("as_of")
-        if (value.organizations or value.scope == "COMPANY") and not value.measures:
+        if (value.organizations or value.scope == "COMPANY" or value.intent_candidate == "DEPT_HEADCOUNT") and not value.measures:
             missing.append("measures")
     if any(f.field == "SALARY" for f in value.filters):
         if any(f.operator == "UNKNOWN" for f in value.filters if f.field == "SALARY"):
@@ -510,7 +512,26 @@ class Nlu:
         lookup = not value.measures and not explicit_count
         # Only a department performance report: explicit operations/person targets
         # keep their existing precedence regardless of the classifier's proposal.
-        if (lookup and not value.operations
+        salary_body = re.sub(r"(?<!\d)\d{4}\s*년", "", body)
+        if (not value.organizations and not (codes or malformed or person_ref or org_ref or value.filters)
+                and re.fullmatch(r"\s*(?:기준\s*)?(?:전체\s*)?부서(?:별|의)?\s*(?:평균\s*(?:계약\s*)?(?:기본\s*)?연봉|연봉\s*평균)(?:을|를|은|는)?\s*(?:비교\s*해\s*줘|비교|보여\s*줘|알려\s*줘)?[?.!\s]*", salary_body)):
+            final, objects, reason = "DEPT_SALARY_AVG", {"DEPARTMENT", "SALARY"}, "DEPARTMENT_CONTRACT_SALARY"
+            value.operations, value.measures = ["AVERAGE"], ["ANNUAL_BASE"]
+            value.pay_basis, value.period = None, None
+            years = re.findall(r"(?<!\d)(\d{4})\s*년", text)
+            if len(set(years)) == 1 and value.as_of is None:
+                value.as_of = f"{years[0]}-12-31"
+        elif (explicit_count and re.fullmatch(
+                r"\s*(?:기준\s*)?부서\s*별\s*(?:직원\s*수|인원\s*수|몇\s*명)(?:를|을|는|은)?\s*"
+                r"(?:(?:표|목록)(?:로|으로)?\s*)?(?:보여\s*줘|알려\s*줘|보여\s*주세요|알려\s*주세요)?[?.!\s]*", body)
+                and not value.organizations
+                and not (codes or malformed or person_ref or org_ref or value.filters)
+                and set(value.operations).issubset({"COUNT", "LIST"})
+                and objects.issubset({"EMPLOYEE", "DEPARTMENT"})
+                and (not value.measures or value.measures == ["HEADCOUNT"])):
+            final, objects, reason = "DEPT_HEADCOUNT", {"DEPARTMENT", "EMPLOYEE"}, "DEPARTMENT_HEADCOUNT"
+            value.operations, value.measures = ["COUNT"], ["HEADCOUNT"]
+        elif (lookup and not value.operations
                 and not (codes or malformed or person_ref or report or roster)
                 and objects.issubset({"DEPARTMENT", "PERFORMANCE"})
                 and (value.organizations or org_ref) and re.search(r"성과|실적", text)):
@@ -569,8 +590,12 @@ class Nlu:
                 value.evidence[name] = {"origin": "EXPLICIT", "turn_id": turn_id, "text": text}
         if value.organizations and any(o.status != "EXACT" for o in value.organizations):
             value.evidence['organizations']['origin'] = "CANDIDATE"
+        if (self.default_as_of is not None and value.intent_candidate == "DEPT_SALARY_AVG"
+                and value.as_of is None and not value.ambiguities and not expected):
+            value.as_of = self.default_as_of.isoformat()
+            value.evidence["as_of"] = {"origin": "SCREEN_DEFAULT", "turn_id": turn_id}
         # Screen context is a default only, never an explicit/relative date override.
-        if (self.default_as_of is not None and value.intent_candidate == "EMP_COUNT"
+        if (self.default_as_of is not None and value.intent_candidate in {"EMP_COUNT", "DEPT_HEADCOUNT"}
                 and value.operations == ["COUNT"] and value.as_of is None
                 and value.period is None and not value.ambiguities and not expected
                 and not re.search(r"\d{4}\s*년|올해|금년|작년|지난해|기간", text)):

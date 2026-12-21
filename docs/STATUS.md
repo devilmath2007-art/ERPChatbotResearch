@@ -1,5 +1,16 @@
 # ERPChatbotResearch — 현재 상태
 
+## 2026-12-19 부서별 계약 기본연봉 평균 — 구현·단위 검증 완료, 미적용
+
+- 승인 범위로 nlu.py/dialogue.py/erp_interpret.py/tests/test_erp_interpret.py 보완. 명시적인 전체/부서별 평균 연봉은 DEPT_SALARY_AVG/AVERAGE/ANNUAL_BASE. 비교 의도와 분리하며 화면 기본일·명시일·YYYY년12-31/날짜 후속·기존 질문 전환을 재사용한다. 일반 직원·인원·추세·미등록 조직 요청을 이 집계로 확대하지 않는다. gate_allowed=false 유지.
+- 기존 condamin 환경에서 어댑터38+연구 계약88=126 PASS/FAIL0/SKIP0. 첫 ERP venv 시도는 sklearn 부재로0개/환경 ERROR1이며 환경 확인 후 성공했다. 모델 작업트리 blob과 HEAD 9b160e0bae479ff64226559bef43d77164872d67 일치. 학습/모델 변경·Oracle·서버·commit/push 없음. 기존 미커밋·백업 보존.
+- ERP 체크포인트 stage-dept-salary-2026-12-19에 구현/검증 기록. 현재 HTTP·실제 ERP 조회/브라우저 NOT TESTED. 4단계 종료,5단계는 사용자 별도 승인 대기.
+
+## 2026-12-19 부서별 직원 수 집계 의도 — 단위 검증 완료, 미적용
+
+- 명시 문장만 DEPT_HEADCOUNT/COUNT/HEADCOUNT/조직선택없음으로 보정. 화면 기본일·명시일·후속 날짜와 기존 Dialogue 의도 전환 재사용. 미등록 이름 접두어는 집계로 조용히 확대하지 않도록 전체 문장 규칙 제한. erp_interpret.py 무변경.
+- 관련 Python123 PASS/FAIL0/SKIP0. nlu.py/dialogue.py/tests/test_erp_interpret.py/본STATUS 변경. intent-v1.joblib 해시 동일, 학습·기존 미추적백업·평균연봉 기능/Oracle/서버/commit·push 변경 없음. 실제 HTTP/ERP 화면 NOT TESTED. ERP 체크포인트 stage-dept-headcount-2026-12-19 참조, 후속 적용 자동 수행 없음.
+
 ## 2026-12-17 ERP 화면 기준일 계약 보완 — 미배포
 
 - 명시적 필요 확인: Java가 화면 asOf를 전달하지 않아 COUNT 날짜 확인이 반복됐다. 선택적 defaultAsOf를 어댑터/NLU에 추가하고 기존 요청·businessDate·ExecutionGate·Dialogue 병합은 보존했다. 명시 날짜·기간·오류를 덮지 않으며, 완료 후 단독 날짜는 재조회하지 않는다.

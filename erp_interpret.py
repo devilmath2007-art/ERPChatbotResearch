@@ -84,9 +84,12 @@ def interpret(request, model):
                            and set(value.targets).issubset({"DEPARTMENT", "ORGANIZATION"}))
     employee_report = bool(value and (value.intent_candidate in {"EMP_REPORT", "EMP_TREND", "DEPT_STATS", "DEPT_PERFORMANCE"}
                                       or value.intent_candidate == "EMP_LIST" and value.employee_query is not None))
-    if value and status != "ASK_SWITCH_CONFIRMATION" and (unsupported or len(value.organizations) > 1 or value.filters or (value.period and not employee_report)
-                  or (not department_list and not employee_report and any(op != "COUNT" for op in value.operations))
-                  or (bool(value.measures) if department_list else any(measure != "HEADCOUNT" for measure in value.measures))):
+    salary_average = bool(value and value.intent_candidate == "DEPT_SALARY_AVG"
+                          and value.operations == ["AVERAGE"] and value.measures == ["ANNUAL_BASE"]
+                          and not value.organizations and not value.filters and not value.period)
+    if value and status != "ASK_SWITCH_CONFIRMATION" and ((unsupported and not salary_average) or len(value.organizations) > 1 or value.filters or (value.period and not employee_report)
+                  or (not department_list and not employee_report and not salary_average and any(op != "COUNT" for op in value.operations))
+                  or (bool(value.measures) if department_list else (not salary_average and any(measure != "HEADCOUNT" for measure in value.measures)))):
         status = "UNSUPPORTED"
     # organizations always contains selected IDs only. Empty DEPT_LIST selection means
     # "all currently authorized" to Java, never a Python-provided authorization list.

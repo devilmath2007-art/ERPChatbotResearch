@@ -120,6 +120,58 @@ class ErpAdapterTests(unittest.TestCase):
                 self.assertNotEqual(value['intent'],'DEPT_PERFORMANCE',(term,suffix,value))
                 self.assertFalse(value['gate_allowed'])
 
+    def test_department_contract_salary_questions_and_dates(self):
+        for question, expected in [('전체 부서의 평균 연봉을 비교해줘.','2025-12-31'),
+                                   ('부서별 평균 연봉','2025-12-31'),
+                                   ('2024년 부서별 평균 연봉은?','2024-12-31'),
+                                   ('2024-10-28 기준 부서별 평균 연봉','2024-10-28')]:
+            with self.subTest(question=question):
+                request=self.request([question]);request['defaultAsOf']='2025-12-31'
+                value=interpret(request,self.model)
+                self.assertEqual(value['intent'],'DEPT_SALARY_AVG',value)
+                self.assertEqual(value['status'],'ANALYSIS_READY',value)
+                self.assertEqual(value['operations'],['AVERAGE']);self.assertEqual(value['measures'],['ANNUAL_BASE'])
+                self.assertEqual(value['as_of'],expected);self.assertEqual(value['organizations'],[])
+                self.assertFalse(value['gate_allowed'])
+
+    def test_department_contract_salary_date_followup_and_switch(self):
+        value=interpret(self.request(['부서별 평균 연봉','2024-12-31']),self.model)
+        self.assertEqual(value['intent'],'DEPT_SALARY_AVG',value);self.assertEqual(value['as_of'],'2024-12-31')
+        request=self.request(['부서별 평균 연봉','영업 가상 팀1 직원 수']);request['defaultAsOf']='2025-12-31'
+        value=interpret(request,self.model);self.assertEqual(value['intent'],'EMP_COUNT',value)
+        request=self.request(['영업 가상 팀1 직원 수','전체 부서의 평균 연봉을 비교해줘']);request['defaultAsOf']='2025-12-31'
+        value=interpret(request,self.model);self.assertEqual(value['intent'],'DEPT_SALARY_AVG',value);self.assertEqual(value['organizations'],[])
+
+    def test_department_contract_salary_does_not_widen_other_requests(self):
+        for question in ['미등록부서 부서별 평균 연봉','영업 가상 팀1 부서별 평균 연봉',
+                         '부서별 평균 연봉 추세','부서별 평균 연봉과 직원 수',
+                         'SYN-E00001 부서별 평균 연봉','부서별 직원 수를 표로 보여줘']:
+            value=interpret(self.request([question]),self.model)
+            self.assertNotEqual(value['intent'],'DEPT_SALARY_AVG',value)
+
+    def test_department_headcount_is_explicit_and_uses_screen_or_question_date(self):
+        for messages, expected in [(['부서별 직원 수를 표로 보여줘'],'2025-12-31'),
+                                   (['2024-12-01 기준 부서별 직원 수를 표로 보여줘'],'2024-12-01')]:
+            request=self.request(messages);request['defaultAsOf']='2025-12-31'
+            value=interpret(request,self.model)
+            self.assertEqual(value['status'],'ANALYSIS_READY',value);self.assertEqual(value['intent'],'DEPT_HEADCOUNT')
+            self.assertEqual(value['operations'],['COUNT']);self.assertEqual(value['measures'],['HEADCOUNT'])
+            self.assertEqual(value['as_of'],expected);self.assertEqual(value['organizations'],[]);self.assertFalse(value['gate_allowed'])
+
+    def test_department_headcount_date_followup_and_single_department_switch(self):
+        value=interpret(self.request(['부서별 직원 수를 표로 보여줘','2025-12-31']),self.model)
+        self.assertEqual(value['status'],'ANALYSIS_READY',value);self.assertEqual(value['intent'],'DEPT_HEADCOUNT');self.assertEqual(value['organizations'],[])
+        request=self.request(['2025-12-31 기준 영업 가상 팀1 직원 수','부서별 직원 수를 표로 보여줘']);request['defaultAsOf']='2025-12-31'
+        value=interpret(request,self.model);self.assertEqual(value['intent'],'DEPT_HEADCOUNT');self.assertEqual(value['organizations'],[])
+        request=self.request(['부서별 직원 수를 표로 보여줘','영업 가상 팀1 직원 수']);request['defaultAsOf']='2025-12-31'
+        value=interpret(request,self.model);self.assertEqual(value['intent'],'EMP_COUNT');self.assertEqual(value['organizations'][0]['id'],'SALES_T1')
+
+    def test_department_headcount_does_not_widen_named_or_other_metric_requests(self):
+        for question in ['영업 가상 팀1 부서별 직원 수','미등록부서 부서별 직원 수',
+                         '부서별 직원 수 추세','부서별 직원 수와 성과','부서별 직원 수 FTE','부서별 직원 목록']:
+            value=interpret(self.request([question]),self.model)
+            self.assertNotEqual(value['intent'],'DEPT_HEADCOUNT',value);self.assertFalse(value['gate_allowed'])
+
     @classmethod
     def setUpClass(cls):
         cls.model = load_model()
