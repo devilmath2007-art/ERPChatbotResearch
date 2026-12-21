@@ -445,6 +445,17 @@ class Nlu:
             value.scope_decision, value.parse_status = "IN_DOMAIN_UNSUPPORTED", "IN_DOMAIN_UNSUPPORTED"
             value.hold_reasons = ["TOOL_UNAVAILABLE"]
             return value
+        # Explicit department salary extrema: one operation, no inferred organization.
+        salary_rank = re.fullmatch(
+            r"\s*(?:(\d{4}-\d{2}-\d{2})\s*기준\s*)?평균\s*연봉이\s*가장\s*(높은|낮은)\s*부서(?:는|를)?\s*(?:어디(?:야|인가요|입니까)?|알려\s*줘)?[?.!\s]*", text)
+        if salary_rank:
+            value.scope_decision = "ERP_CANDIDATE"
+            value.intent_candidate = "DEPT_SALARY_RANK"
+            value.operations = ["MAX" if salary_rank.group(2) == "높은" else "MIN"]
+            value.measures = ["ANNUAL_BASE"]
+            value.as_of = salary_rank.group(1) or (self.default_as_of.isoformat() if self.default_as_of else None)
+            value.targets = ["DEPARTMENT", "SALARY"]
+            return refresh(value)
         # Narrow, deterministic direct-department headcount ranking contract.
         # Only the explicitly supported wording is executable; all other
         # ranking/analysis requests remain blocked below.
