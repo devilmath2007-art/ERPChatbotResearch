@@ -10,6 +10,40 @@ from model_store import load_model
 
 
 class ErpAdapterTests(unittest.TestCase):
+    def test_department_salary_rank_max_min_contract(self):
+        for question, operation in [
+            ("평균 연봉이 가장 높은 부서는 어디야?", "MAX"),
+            ("평균 연봉이 가장 낮은 부서는 어디야?", "MIN"),
+            ("2025-12-31 기준 평균 연봉이 가장 높은 부서는 어디야?", "MAX"),
+        ]:
+            with self.subTest(question=question):
+                request = self.request([question]); request["defaultAsOf"] = "2025-12-31"
+                value = interpret(request, self.model)
+                self.assertEqual(value["status"], "ANALYSIS_READY", value)
+                self.assertEqual(value["intent"], "DEPT_SALARY_RANK")
+                self.assertEqual(value["operations"], [operation])
+                self.assertEqual(value["measures"], ["ANNUAL_BASE"])
+                self.assertEqual(value["as_of"], "2025-12-31")
+                self.assertEqual(value["organizations"], [])
+                self.assertFalse(value["gate_allowed"])
+
+    def test_department_headcount_rank_max_min_contract(self):
+        for question, operation in [
+            ("직원 수가 가장 많은 부서는 어디야?", "MAX"),
+            ("직원 수가 가장 적은 부서는 어디야?", "MIN"),
+            ("2025-12-31 기준 직원 수가 가장 많은 부서는 어디야?", "MAX"),
+        ]:
+            with self.subTest(question=question):
+                request = self.request([question]); request["defaultAsOf"] = "2025-12-31"
+                value = interpret(request, self.model)
+                self.assertEqual(value["status"], "ANALYSIS_READY", value)
+                self.assertEqual(value["intent"], "DEPT_HEADCOUNT_RANK")
+                self.assertEqual(value["operations"], [operation])
+                self.assertEqual(value["measures"], ["HEADCOUNT"])
+                self.assertEqual(value["as_of"], "2025-12-31")
+                self.assertEqual(value["organizations"], [])
+                self.assertFalse(value["gate_allowed"])
+
     def test_department_performance_aliases_and_year(self):
         for question in ['영업부 성과 분석해 줘', '영업 성과 보여줘', 'SALES 성과 분석', '2025년 영업부 성과 분석해 줘']:
             request = self.request([question])

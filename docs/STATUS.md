@@ -1,5 +1,17 @@
 # ERPChatbotResearch — 현재 상태
 
+## 2026-12-21 순위 계약 실제 반영 및 작업 종료
+
+- 공식 Analytics 정상 종료/시작 후 원본8000 PID37480/연구worker37344. 실제 HTTP는 ANALYSIS_READY/DEPT_HEADCOUNT_RANK/MIN/HEADCOUNT/2025-12-31. 원본 브라우저 동률5부서와 추가 질문5개는 사용자 검증 PASS. 자동 어댑터40 PASS 재사용.
+- 격리 Python과 Java만 관리 stop 신호로 정상 종료, 원본Java/Python·8001 유지. 개인별 연봉 순위는 미지원. 모델·Oracle·권한 변경/추가 코딩/재학습 없음.
+- 검증 소스3개와 본STATUS만 로컬 커밋 대상. 두 GitHub 저장소의 실제 visibility가 Public으로 확인되어 Private 조건과 불일치, 푸시는 사용자 공개 범위 결정 전 보류.
+
+## 2026-12-21 격리 검증 순위 계약 원본 최소 반영 — 자동 검증 PASS, 미적용
+
+- 원본에 누락된 DEPT_HEADCOUNT_RANK/DEPT_SALARY_RANK의 명시 MAX/MIN 규칙과 ERP 어댑터 허용 조건, 기존 격리 계약 테스트2개만 반영. 변경: nlu.py/erp_interpret.py/tests/test_erp_interpret.py. Dialogue·격리 전용 설정·추가 미지원 분석 차단 규칙/안내문은 반영하지 않음.
+- 기존 condamin Python에서 `-B -m unittest discover -s tests -p test_erp_interpret.py -q`: 40 PASS, FAIL/ERROR/SKIP0. 모델·기존 대화 정책·Java/React·Oracle·서버 변경 없음. 저장 완료, stage/commit/push 없음.
+- 원본 실제 HTTP/브라우저는 NOT TESTED. Java/React 원본 소스와 순위 의도 계약 연결 준비 완료이며, 실행 반영은 별도 승인 후 Python 최신 코드 적용과 안전한 새 WAR 빌드/배포가 필요. 이번 단계 종료.
+
 ## 2026-12-19 부서별 계약 기본연봉 평균 — 구현·단위 검증 완료, 미적용
 
 - 승인 범위로 nlu.py/dialogue.py/erp_interpret.py/tests/test_erp_interpret.py 보완. 명시적인 전체/부서별 평균 연봉은 DEPT_SALARY_AVG/AVERAGE/ANNUAL_BASE. 비교 의도와 분리하며 화면 기본일·명시일·YYYY년12-31/날짜 후속·기존 질문 전환을 재사용한다. 일반 직원·인원·추세·미등록 조직 요청을 이 집계로 확대하지 않는다. gate_allowed=false 유지.
