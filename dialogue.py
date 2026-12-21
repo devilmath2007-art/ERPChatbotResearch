@@ -189,7 +189,10 @@ class Dialogue:
         self.proposed_changes.clear()
         if value.parse_status in {"OUT_OF_SCOPE", "IN_DOMAIN_UNSUPPORTED"}:
             task.status = "BLOCKED"
-            return self._reply(value.parse_status, "지원 범위 밖이거나 현재 업무 도구가 지원하지 않는 요청입니다. 실행하지 않습니다.")
+            message = ("최고·최저·순위·차이·조건 필터 또는 실적 비교 분석은 아직 챗봇에 연결되지 않았습니다. 기존 조회 기능은 사용할 수 있습니다."
+                       if "ANALYTICS_OPERATION_UNAVAILABLE" in value.hold_reasons
+                       else "지원 범위 밖이거나 현재 업무 도구가 지원하지 않는 요청입니다. 실행하지 않습니다.")
+            return self._reply(value.parse_status, message)
         if value.scope_decision == "UNRECOGNIZED":
             task.status = "BLOCKED"
             return self._reply("TARGET_UNRESOLVED", "업무 대상을 확인하지 못했습니다. 임의 의도로 실행하지 않습니다.")
