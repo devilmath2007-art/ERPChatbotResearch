@@ -30,6 +30,20 @@ class ErpAdapterTests(unittest.TestCase):
                 self.assertEqual(value.parse_status, "IN_DOMAIN_UNSUPPORTED")
                 self.assertIn("ANALYTICS_OPERATION_UNAVAILABLE", value.hold_reasons)
 
+    def test_unsupported_analytics_adapter_message_is_not_headcount_only(self):
+        for question in [
+            "2025년 실적이 가장 높은 부서는 어디야?",
+            "평균 연봉이 가장 낮은 부서 3개를 알려줘.",
+            "평균 연봉이 6천만 원 이상인 부서를 알려줘.",
+            "직원 수가 가장 많은 부서는 어디야?",
+        ]:
+            with self.subTest(question=question):
+                result = interpret(self.request([question]), self.model)
+                self.assertIn(result["status"], {"UNSUPPORTED", "IN_DOMAIN_UNSUPPORTED"})
+                self.assertNotIn("HEADCOUNT만 지원", result["message"])
+                self.assertNotEqual(result["status"], "ANALYSIS_READY")
+                self.assertFalse(result["gate_allowed"])
+
     def test_department_performance_aliases_and_year(self):
         for question in ['영업부 성과 분석해 줘', '영업 성과 보여줘', 'SALES 성과 분석', '2025년 영업부 성과 분석해 줘']:
             request = self.request([question])
