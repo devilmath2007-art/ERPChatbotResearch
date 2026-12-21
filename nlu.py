@@ -445,6 +445,18 @@ class Nlu:
             value.scope_decision, value.parse_status = "IN_DOMAIN_UNSUPPORTED", "IN_DOMAIN_UNSUPPORTED"
             value.hold_reasons = ["TOOL_UNAVAILABLE"]
             return value
+        # Unsupported aggregate/ranking requests must not fall through to an
+        # unrelated employee-count or roster intent. Existing exact salary
+        # comparison and department-performance lookups remain unchanged.
+        ranking = re.search(r"가장\\s*(?:높|낮|많|적)|최고|최저|상위\\s*\\d+|하위\\s*\\d+|높은\\s*순|낮은\\s*순", text)
+        aggregate = re.search(r"연봉|급여|보수|직원\\s*수|인원|실적|성과|기여도", text)
+        advanced = re.search(r"차이|\\d[\\d,]*\\s*(?:천만|백만|만|억)?\\s*원\\s*(?:이상|이하|초과|미만)", text)
+        performance_compare = re.search(r"실적|성과|기여도", text) and re.search(r"비교|부서별|직원별", text)
+        if aggregate and (ranking or advanced or performance_compare):
+            value.scope_decision = "IN_DOMAIN_UNSUPPORTED"
+            value.parse_status = "IN_DOMAIN_UNSUPPORTED"
+            value.hold_reasons = ["ANALYTICS_OPERATION_UNAVAILABLE", "TOOL_UNAVAILABLE"]
+            return value
         value.organizations = extract_org(text, self.allowed_orgs)
         value.operations = [name for name, pattern in OPERATION_RULES.items() if re.search(pattern, text)]
         value.measures = [name for name, pattern in MEASURE_RULES.items() if re.search(pattern, text, re.I)]
