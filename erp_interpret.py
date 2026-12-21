@@ -87,14 +87,19 @@ def interpret(request, model):
     salary_average = bool(value and value.intent_candidate == "DEPT_SALARY_AVG"
                           and value.operations == ["AVERAGE"] and value.measures == ["ANNUAL_BASE"]
                           and not value.organizations and not value.filters and not value.period)
+    salary_rank = bool(value and value.intent_candidate == "DEPT_SALARY_RANK"
+                       and value.operations in (["MAX"], ["MIN"])
+                       and value.measures == ["ANNUAL_BASE"]
+                       and not value.organizations and not value.filters and not value.period
+                       and value.as_of is not None)
     headcount_rank = bool(value and value.intent_candidate == "DEPT_HEADCOUNT_RANK"
                           and value.operations in (["MAX"], ["MIN"])
                           and value.measures == ["HEADCOUNT"]
                           and not value.organizations and not value.filters and not value.period
                           and value.as_of is not None)
     if value and status != "ASK_SWITCH_CONFIRMATION" and ((unsupported and not salary_average) or len(value.organizations) > 1 or value.filters or (value.period and not employee_report)
-                  or (not department_list and not employee_report and not salary_average and not headcount_rank and any(op != "COUNT" for op in value.operations))
-                  or (bool(value.measures) if department_list else (not salary_average and not headcount_rank and any(measure != "HEADCOUNT" for measure in value.measures)))):
+                  or (not department_list and not employee_report and not salary_average and not salary_rank and not headcount_rank and any(op != "COUNT" for op in value.operations))
+                  or (bool(value.measures) if department_list else (not salary_average and not salary_rank and not headcount_rank and any(measure != "HEADCOUNT" for measure in value.measures)))):
         status = "UNSUPPORTED"
     # organizations always contains selected IDs only. Empty DEPT_LIST selection means
     # "all currently authorized" to Java, never a Python-provided authorization list.
